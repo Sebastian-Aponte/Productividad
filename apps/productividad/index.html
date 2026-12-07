@@ -1,0 +1,3514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <base href="../../" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EB" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cota" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Cota — Horizonte, Foco y Cierre</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #F7F3EB;
+      --bg-surface: #EFE8DC;
+      --bg-surface-elevated: #FFFDF9;
+      --bg-pill: #E5DCCB;
+      --bg-hover: #E9E0D0;
+      --text-primary: #1F1C18;
+      --text-secondary: #5E564C;
+      --text-muted: #857B6E;
+      --border-subtle: rgba(31, 28, 24, 0.10);
+      --border-strong: rgba(31, 28, 24, 0.18);
+      --accent-primary: #C15C39;
+      --accent-primary-ink: #FFFDF9;
+      --accent-secondary: #4A634D;
+      --accent-secondary-ink: #F5F9F5;
+      --accent-soft: rgba(193, 92, 57, 0.12);
+      --sage-soft: rgba(74, 99, 77, 0.14);
+      --amber-soft: rgba(180, 118, 28, 0.14);
+      --amber-text: #8A550B;
+      --shadow-card: 0 1px 2px rgba(31, 28, 24, 0.04), 0 8px 24px -12px rgba(31, 28, 24, 0.08);
+      --shadow-float: 0 12px 32px -8px rgba(31, 28, 24, 0.20), 0 2px 6px rgba(31, 28, 24, 0.08);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #141210;
+      --bg-surface: #1D1A17;
+      --bg-surface-elevated: #24201C;
+      --bg-pill: #2C2722;
+      --bg-hover: #2A2520;
+      --text-primary: #F3EDE2;
+      --text-secondary: #B8AEA0;
+      --text-muted: #877D70;
+      --border-subtle: rgba(243, 237, 226, 0.09);
+      --border-strong: rgba(243, 237, 226, 0.18);
+      --accent-primary: #D98A2B;
+      --accent-primary-ink: #17130E;
+      --accent-secondary: #76997A;
+      --accent-secondary-ink: #111912;
+      --accent-soft: rgba(217, 138, 43, 0.15);
+      --sage-soft: rgba(118, 153, 122, 0.16);
+      --amber-soft: rgba(217, 138, 43, 0.16);
+      --amber-text: #E5A452;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.65);
+      --shadow-float: 0 16px 36px -8px rgba(0, 0, 0, 0.75);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 18px 120px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .cota-logo {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn, .chip-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+    }
+
+    .icon-btn:hover, .chip-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* Hero Header */
+    .hero-header {
+      margin-bottom: 18px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 6.5vw, 2.65rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin: 0;
+    }
+
+    /* Capacity & Quick Bar */
+    .capacity-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .capacity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .capacity-label {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .capacity-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--bg-pill);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-secondary);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease, background-color 0.25s ease;
+    }
+
+    .progress-fill.over {
+      background: var(--accent-primary);
+    }
+
+    .quick-strip {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Capture Box */
+    .capture-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .capture-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .capture-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    .capture-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .capture-btn {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, opacity 0.18s ease;
+    }
+
+    .capture-btn:active { transform: scale(0.97); }
+
+    .capture-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .hint-tag {
+      background: var(--bg-surface);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    /* Sections & Fixed Headers */
+    .section-block {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .section-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-primary);
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 500;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .section-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Tomorrow Pending Picker */
+    .pool-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .pool-filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pool-item {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pool-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .pool-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .pool-slot-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Top 3 Grid */
+    .top3-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .top3-slot {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .top3-slot.filled {
+      border-style: solid;
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, border-color 0.18s ease, opacity 0.2s ease;
+    }
+
+    .task-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .task-card.is-top3 {
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .task-card.done {
+      opacity: 0.62;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.8px solid var(--border-strong);
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--accent-secondary-ink);
+      transition: all 0.16s ease;
+    }
+
+    .check-btn.checked {
+      background: var(--accent-secondary);
+      border-color: var(--accent-secondary);
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .task-title {
+      font-weight: 500;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .meta-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meta-pill.alarm {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border-color: transparent;
+    }
+
+    .meta-pill.project {
+      background: var(--sage-soft);
+      color: var(--accent-secondary);
+      border-color: transparent;
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    .meta-pill.postponed {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border-color: transparent;
+    }
+
+    .meta-pill.overdue {
+      background: rgba(193, 92, 57, 0.16);
+      color: var(--accent-primary);
+      border-color: transparent;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .focus-play-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .focus-play-btn:hover {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+    }
+
+    .mini-action {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .mini-action:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .mini-action.starred {
+      color: var(--accent-primary);
+    }
+
+    .microstep-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Horizon / Projects / SMART / KRs */
+    .horizon-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .project-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease, transform 0.16s ease;
+    }
+
+    .project-card.clickable {
+      cursor: pointer;
+    }
+
+    .project-card.clickable:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .project-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .project-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      margin: 0 0 3px;
+    }
+
+    .smart-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin: 12px 0;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+
+    @media (min-width: 520px) {
+      .smart-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .kr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+    }
+
+    .key-task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      border-radius: 10px;
+      margin-top: 7px;
+      font-size: 0.84rem;
+    }
+
+    /* Info Tooltip Trigger & Box inside SMART Form */
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .label-row label {
+      margin-bottom: 0 !important;
+    }
+
+    .info-trigger {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--accent-primary);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 0.74rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: all 0.16s ease;
+    }
+
+    .info-trigger:hover, .info-trigger.active {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border-color: var(--accent-primary);
+    }
+
+    .info-popover {
+      display: none;
+      margin-bottom: 7px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(193, 92, 57, 0.25);
+      color: var(--text-primary);
+      font-size: 0.79rem;
+      line-height: 1.4;
+    }
+
+    .info-popover.open {
+      display: block;
+    }
+
+    /* Data Management Grid */
+    .data-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .data-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .danger-zone {
+      background: rgba(193, 92, 57, 0.08);
+      border: 1px solid rgba(193, 92, 57, 0.3);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 520px;
+      z-index: 40;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 6px;
+      box-shadow: var(--shadow-float);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      min-width: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 13, 10, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 580px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow-float);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      margin: 0;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 9px 15px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Focus Mode Overlay */
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-canvas);
+      z-index: 95;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px 36px;
+    }
+
+    .focus-overlay.open {
+      display: flex;
+    }
+
+    .focus-timer {
+      font-family: var(--font-mono);
+      font-size: clamp(3.2rem, 13vw, 5rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      text-align: center;
+      margin: 18px 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 500;
+      z-index: 120;
+      transition: transform 0.25s ease;
+      box-shadow: var(--shadow-float);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 14px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar with Architectural Cota Logo -->
+    <header class="topbar">
+      <div class="brand-mark">
+        <svg class="cota-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line x1="4" y1="7" x2="28" y2="7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="7" y1="4.5" x2="7" y2="9.5" stroke="#C15C39" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="25" y1="4.5" x2="25" y2="9.5" stroke="#C15C39" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="8" y="13" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="16" y1="13" x2="16" y2="27" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.55"/>
+          <circle cx="16" cy="20" r="2.6" fill="#C15C39"/>
+        </svg>
+        <span>Cota</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="chip-btn" href="./index.html" style="display:inline-flex;align-items:center;text-decoration:none;" aria-label="Volver a las aplicaciones">Apps</a>
+        <button class="chip-btn" id="dataBtn" title="Exportar, importar o resetear datos">
+          <span>⇄</span><span>Datos</span>
+        </button>
+        <button class="chip-btn" id="notifyBtn" title="Activar recordatorios en el celular">
+          <span>🔔</span><span id="notifyLabel">Avisos</span>
+        </button>
+        <button class="chip-btn" id="closeDayBtn" title="Ritual de cierre diario">
+          <span>🌙</span><span>Cierre</span>
+        </button>
+        <button class="icon-btn" id="themeToggle" title="Cambiar modo claro / oscuro">
+          <span id="themeIcon">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main id="viewContainer"></main>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav-wrap" aria-label="Navegación principal">
+    <div class="bottom-nav">
+      <button class="nav-item active" data-tab="hoy">
+        <span>◎</span>
+        <span>Hoy</span>
+      </button>
+      <button class="nav-item" data-tab="manana">
+        <span>◔</span>
+        <span>Mañana</span>
+      </button>
+      <button class="nav-item" data-tab="pendientes">
+        <span>▤</span>
+        <span>Pendientes</span>
+      </button>
+      <button class="nav-item" data-tab="horizonte">
+        <span>❖</span>
+        <span>Horizonte</span>
+      </button>
+      <button class="nav-item" data-tab="bitacora">
+        <span>✦</span>
+        <span>Bitácora</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Annual Pillar Modal -->
+  <div class="modal-backdrop" id="pillarModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="pillarModalTitle">Nuevo pilar anual</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('pillarModal')" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="pillarForm">
+        <input type="hidden" id="pillarId" />
+        <div class="field">
+          <label for="pillarName">Nombre del pilar</label>
+          <input type="text" id="pillarName" required maxlength="80" placeholder="Ej. Salud y energía" />
+        </div>
+        <div class="field">
+          <label for="pillarFocus">Enfoque del año</label>
+          <textarea id="pillarFocus" maxlength="300" placeholder="¿Qué quieres fortalecer o lograr en esta área?"></textarea>
+        </div>
+        <button type="submit" class="btn-primary" id="pillarSubmit" style="width:100%;">Crear pilar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export / Import / Reset Data Modal -->
+  <div class="modal-backdrop" id="dataModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Respaldo, Migración y Reset</h3>
+        <button class="icon-btn" onclick="closeModal('dataModal')">✕</button>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.86rem;margin-top:0;">
+        Exporta tus datos para llevarlos a otro dispositivo, impórtalos desde un archivo o texto JSON, o reinicia la app.
+      </p>
+
+      <div class="data-actions-grid">
+        <button type="button" class="btn-primary" onclick="exportDataFile()">⬇ Exportar (.json)</button>
+        <button type="button" class="btn-secondary" onclick="copyExportJson()">Copiar JSON</button>
+      </div>
+
+      <div class="data-box">
+        <div class="label-row">
+          <label for="importJsonInput">Importar datos guardados</label>
+          <button type="button" class="chip-btn" style="padding:4px 10px;font-size:0.74rem;" onclick="document.getElementById('importFileInput').click()">
+            Elegir archivo .json
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportFile(event)" />
+        </div>
+        <textarea id="importJsonInput" placeholder="Pega aquí el contenido JSON exportado desde tu otro dispositivo..."></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn-primary" style="padding:8px 16px;font-size:0.82rem;" onclick="importJsonText()">⬆ Importar datos</button>
+        </div>
+      </div>
+
+      <div class="danger-zone">
+        <div style="font-weight:600;font-size:0.88rem;color:var(--accent-primary);margin-bottom:4px;">Resetear aplicación</div>
+        <p style="margin:0 0 10px;font-size:0.8rem;color:var(--text-secondary);">
+          Elimina tareas, proyectos, pilares y bitácora guardados en este navegador. La app quedará vacía.
+        </p>
+        <button type="button" class="btn-secondary" style="border-color:var(--accent-primary);color:var(--accent-primary);" onclick="resetAppData()">
+          ↺ Resetear datos de Cota
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Detalle de tarea</h3>
+        <button class="icon-btn" onclick="closeModal('taskModal')">✕</button>
+      </div>
+      <div id="taskModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Project Detail / All Milestones Modal -->
+  <div class="modal-backdrop" id="projectDetailModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="projectDetailTitle">Ficha de Proyecto</h3>
+        <button class="icon-btn" onclick="closeModal('projectDetailModal')">✕</button>
+      </div>
+      <div id="projectDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- Compass ("¿Qué hago ahora?") Modal -->
+  <div class="modal-backdrop" id="compassModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Brújula · ¿Qué hago ahora?</h3>
+        <button class="icon-btn" onclick="closeModal('compassModal')">✕</button>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.88rem;margin-top:0;">
+        Elige cuánto tiempo tienes y tu energía actual para encontrar el mejor siguiente paso.
+      </p>
+      <div class="field">
+        <label>Tiempo disponible</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="compassTimeGroup">
+          <button type="button" class="chip-btn active" data-min="20">Hasta 20m</button>
+          <button type="button" class="chip-btn" data-min="45">Hasta 45m</button>
+          <button type="button" class="chip-btn" data-min="999">60m o más</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nivel de energía</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="compassEnergyGroup">
+          <button type="button" class="chip-btn active" data-energy="any">Cualquiera</button>
+          <button type="button" class="chip-btn" data-energy="foco">✦ Foco profundo</button>
+          <button type="button" class="chip-btn" data-energy="rapido">⚡ Rápido / Ligero</button>
+          <button type="button" class="chip-btn" data-energy="gestion">◈ Gestión / Salida</button>
+        </div>
+      </div>
+      <div id="compassResults" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- Daily Shutdown Modal -->
+  <div class="modal-backdrop" id="shutdownModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Ritual de Cierre Diario</h3>
+        <button class="icon-btn" onclick="closeModal('shutdownModal')">✕</button>
+      </div>
+      <div id="shutdownBody"></div>
+    </div>
+  </div>
+
+  <!-- New Project / SMART Modal with Info Buttons & Calendar Pickers -->
+  <div class="modal-backdrop" id="projectModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Nuevo Proyecto SMART</h3>
+        <button class="icon-btn" onclick="closeModal('projectModal')">✕</button>
+      </div>
+      <form id="projectForm">
+        <div class="field">
+          <div class="label-row">
+            <label for="projName">Nombre del proyecto</label>
+            <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-name', this)" title="Ver guía">i</button>
+          </div>
+          <div class="info-popover" id="info-name">
+            Pon un nombre claro y accionable que reconozcas al instante. <br><em>Ej.: "Catálogo y tarifas de temporada" o "Portafolio arquitectónico web".</em>
+          </div>
+          <input type="text" id="projName" required placeholder="Ej. Lanzar nueva línea de temporada" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label for="projTemplate">Plantilla de proyecto</label>
+            <select id="projTemplate">
+              <option value="general">Proyecto general</option>
+              <option value="hogar">Hogar y mantenimiento</option>
+              <option value="evento">Evento o encuentro</option>
+              <option value="editorial">Contenido editorial</option>
+              <option value="estudio">Estudio y aprendizaje</option>
+              <option value="biblico">Estudio bíblico</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="projArea">Área de vida</label>
+            <select id="projArea">
+              <option value="">Sin área</option>
+              <option value="fe">Fe y espiritualidad</option>
+              <option value="hogar">Hogar</option>
+              <option value="familia">Familia y relaciones</option>
+              <option value="trabajo">Trabajo y negocio</option>
+              <option value="finanzas">Finanzas</option>
+              <option value="aprendizaje">Aprendizaje</option>
+              <option value="creatividad">Creatividad</option>
+              <option value="salud">Salud y energía</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="projTags">Etiquetas compartidas (separadas por coma)</label>
+          <input type="text" id="projTags" placeholder="ej. hogar, preventivo, Q1" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <div class="label-row">
+              <label for="projPillar">Pilar anual</label>
+              <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-pillar', this)" title="Ver guía">i</button>
+            </div>
+            <div class="info-popover" id="info-pillar">
+              El área estratégica del año a la que impulsa este proyecto.
+            </div>
+            <select id="projPillar"></select>
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="projMonthPicker">Mes y año objetivo</label>
+              <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-month', this)" title="Ver guía">i</button>
+            </div>
+            <div class="info-popover" id="info-month">
+              Selecciona en el calendario el mes principal en el que este proyecto debe ejecutarse o cerrarse.
+            </div>
+            <input type="month" id="projMonthPicker" value="2026-12" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="projS">S · Específico (qué se logra)</label>
+            <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-s', this)" title="Ver guía">i</button>
+          </div>
+          <div class="info-popover" id="info-s">
+            Define exactamente qué resultado concreto existirá cuando termines, sin ambigüedades.<br><em>Ej.: "Tener definidos precios, fichas técnicas y canales de reserva listos para operar".</em>
+          </div>
+          <input type="text" id="projS" placeholder="Ej. Tener catálogo, precios y flujos listos" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <div class="label-row">
+              <label for="projM">M · Medible (indicador)</label>
+              <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-m', this)" title="Ver guía">i</button>
+            </div>
+            <div class="info-popover" id="info-m">
+              Escribe un número o entregable verificable para saber con certeza que se cumplió.<br><em>Ej.: "5 hitos cerrados", "100% publicado" o "12 clientes contactados".</em>
+            </div>
+            <input type="text" id="projM" placeholder="Ej. 4 hitos / 100% publicado" />
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="projDatePicker">T · Fecha límite</label>
+              <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-t', this)" title="Ver guía">i</button>
+            </div>
+            <div class="info-popover" id="info-t">
+              Elige en el calendario el día exacto de cierre para que el proyecto tenga una cota real en el tiempo.
+            </div>
+            <input type="date" id="projDatePicker" value="2026-12-20" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="projAR">A & R · Alcanzable y Relevante</label>
+            <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-ar', this)" title="Ver guía">i</button>
+          </div>
+          <div class="info-popover" id="info-ar">
+            Anota con qué tiempo o recursos lo harás posible (Alcanzable) y por qué vale la pena hacerlo ahora (Relevante).<br><em>Ej.: "Avanzando 45 min cada mañana para llegar sin afán a temporada alta".</em>
+          </div>
+          <input type="text" id="projAR" placeholder="Por qué importa ahora y con qué recursos cuentas" />
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="projKRs">Objetivos Clave / Key Results</label>
+            <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-kr', this)" title="Ver guía">i</button>
+          </div>
+          <div class="info-popover" id="info-kr">
+            Escribe un indicador por línea usando el formato <strong>Nombre del indicador | Meta numérica</strong>.<br><em>Ej.:<br>Fichas publicadas | 6<br>Reuniones de cierre | 4</em>
+          </div>
+          <textarea id="projKRs" placeholder="Definir estructura y precios | 10&#10;Cerrar piezas clave | 4"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="projKeyTasks">Hitos / Tareas Clave iniciales</label>
+            <button type="button" class="info-trigger" onclick="toggleSmartInfo('info-kt', this)" title="Ver guía">i</button>
+          </div>
+          <div class="info-popover" id="info-kt">
+            Lista los pasos concretos que luego podrás enviar directo a <strong>Hoy</strong>, <strong>Mañana</strong> o tu <strong>Semana</strong> (una tarea por línea).
+          </div>
+          <textarea id="projKeyTasks" placeholder="Redactar lista base&#10;Revisar disponibilidad y tiempos"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar Proyecto SMART</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Focus Mode Overlay -->
+  <div class="focus-overlay" id="focusOverlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="meta-pill">MODO ENFOQUE · COTA</span>
+      <button class="chip-btn" onclick="exitFocusMode()">Salir</button>
+    </div>
+    <div style="text-align:center;">
+      <div style="color:var(--text-muted);font-size:0.85rem;margin-bottom:8px;" id="focusProjectTag"></div>
+      <h2 style="font-family:var(--font-serif);font-size:1.75rem;margin:0 0 8px;line-height:1.2;" id="focusTaskTitle"></h2>
+      <div class="focus-timer" id="focusClock">25:00</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" id="focusToggleBtn" onclick="toggleFocusTimer()">Pausar</button>
+        <button class="btn-secondary" onclick="addFocusMinutes(5)">+5 min</button>
+        <button class="btn-secondary" onclick="completeFocusedTask()">Marcar hecha</button>
+      </div>
+    </div>
+    <div style="text-align:center;color:var(--text-muted);font-size:0.8rem;">
+      Solo una cota de foco a la vez. El resto puede esperar.
+    </div>
+  </div>
+
+  <script src="./shared/cota-core.js"></script>
+  <script>
+    const STORAGE_KEY = 'cota_pwa_state_v2';
+
+    const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const MONTHS_SHORT_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    function formatMonthIso(ym) {
+      if (!ym || !ym.includes('-')) return ym || 'Diciembre 2026';
+      const [y, m] = ym.split('-');
+      const idx = parseInt(m, 10) - 1;
+      return `${MONTHS_ES[idx] || m} ${y}`;
+    }
+
+    function formatDateIso(ymd) {
+      if (!ymd || !ymd.includes('-')) return ymd || 'Por definir';
+      const [y, m, d] = ymd.split('-');
+      const idx = parseInt(m, 10) - 1;
+      return `${parseInt(d, 10)} ${MONTHS_SHORT_ES[idx] || m} ${y}`;
+    }
+
+    function localDateIso(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDaysToIso(isoDate, days) {
+      const [year, month, day] = isoDate.split('-').map(Number);
+      const date = new Date(year, month - 1, day, 12);
+      date.setDate(date.getDate() + days);
+      return localDateIso(date);
+    }
+
+    function dayForPlanDate(planDate) {
+      const today = localDateIso();
+      if (planDate <= today) return 'hoy';
+      if (planDate === addDaysToIso(today, 1)) return 'manana';
+      return 'programada';
+    }
+
+    function planDateForDay(day) {
+      return day === 'manana' ? addDaysToIso(localDateIso(), 1) : localDateIso();
+    }
+
+    function currentWeekStartIso() {
+      const date = new Date();
+      date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+      return localDateIso(date);
+    }
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      activeTab: 'hoy',
+      horizonSubtab: 'proyectos',
+      projectTemplateFilter: 'all',
+      projectTagFilter: 'all',
+      weekFilter: 'esta',
+      tomorrowPoolFilter: 'todas',
+      dailyCapacityMin: 240,
+      tomorrowCapacityMin: 240,
+      pillars: [
+        { id: 'pil-1', name: 'Negocio y Operación', focus: 'Consolidar procesos, ingresos recurrentes y calidad del servicio.' },
+        { id: 'pil-2', name: 'Creación y Obra', focus: 'Proyectos arquitectónicos, piezas editoriales y creaciones propias.' },
+        { id: 'pil-3', name: 'Vida, Hogar y Ritmo', focus: 'Cuidado personal, relación, descanso y orden del hogar.' }
+      ],
+      projects: [
+        {
+          id: 'prj-1',
+          name: 'Experiencia de Temporada y Cierre de Año',
+          pillarId: 'pil-1',
+          monthIso: '2026-12',
+          month: 'Diciembre 2026',
+          smart: {
+            s: 'Dejar lista y comunicada la propuesta de cierre de año y reservas.',
+            m: '3 hitos completados antes del 18 de diciembre',
+            a: 'Con recursos actuales y bloques semanales de 45 min',
+            r: 'Asegura ritmo ordenado en temporada alta',
+            tIso: '2026-12-18',
+            t: '18 Dic 2026'
+          },
+          krs: [
+            { id: 'kr-1', label: 'Hitos operativos listos', current: 2, target: 3 },
+            { id: 'kr-2', label: 'Piezas y mensajes publicados', current: 1, target: 2 }
+          ],
+          keyTasks: [
+            { id: 'kt-1', title: 'Definir calendario y cupos de temporada', duration: 30, energy: 'foco', week: 'esta', done: true },
+            { id: 'kt-2', title: 'Preparar visuales y textos base', duration: 45, energy: 'foco', week: 'esta', done: false },
+            { id: 'kt-3', title: 'Confirmar insumos y logística', duration: 25, energy: 'gestion', week: 'proxima', done: false }
+          ]
+        },
+        {
+          id: 'prj-2',
+          name: 'Portafolio y Sistema Visual Propio',
+          pillarId: 'pil-2',
+          monthIso: '2026-12',
+          month: 'Diciembre 2026',
+          smart: {
+            s: 'Publicar selección curada de proyectos y piezas con estimador claro.',
+            m: '6 fichas completas + 1 estimador funcional',
+            a: 'Avanzando en bloques de mañana sin interrupciones',
+            r: 'Eleva la presentación profesional y comercial',
+            tIso: '2026-12-28',
+            t: '28 Dic 2026'
+          },
+          krs: [
+            { id: 'kr-3', label: 'Fichas de proyecto curadas', current: 4, target: 6 }
+          ],
+          keyTasks: [
+            { id: 'kt-4', title: 'Seleccionar mejores renders y planos', duration: 35, energy: 'foco', week: 'esta', done: false },
+            { id: 'kt-5', title: 'Revisar textos y tarifas base', duration: 20, energy: 'rapido', week: 'proxima', done: false }
+          ]
+        }
+      ],
+      tasks: [
+        {
+          id: 't-1',
+          title: 'Revisar pendientes de obra y confirmar insumos',
+          day: 'hoy',
+          slot: 'manana',
+          duration: 30,
+          energy: 'gestion',
+          alarm: '09:30',
+          isTop3: true,
+          done: false,
+          postponed: 0,
+          projectId: 'prj-1',
+          keyTaskId: null,
+          notes: 'Verificar cantidades y hora de entrega.',
+          substeps: [{ id: 's-1', text: 'Revisar lista de materiales', done: true }, { id: 's-2', text: 'Confirmar por mensaje', done: false }],
+          microstep: ''
+        },
+        {
+          id: 't-2',
+          title: 'Responder mensajes clave y aprobar cotización',
+          day: 'hoy',
+          slot: 'tarde',
+          duration: 15,
+          energy: 'rapido',
+          alarm: '',
+          isTop3: true,
+          done: false,
+          postponed: 0,
+          projectId: null,
+          keyTaskId: null,
+          notes: '',
+          substeps: [],
+          microstep: ''
+        },
+        {
+          id: 't-3',
+          title: 'Preparar notas ligeras para la reunión de mañana',
+          day: 'hoy',
+          slot: 'noche',
+          duration: 20,
+          energy: 'rapido',
+          alarm: '20:00',
+          isTop3: false,
+          done: false,
+          postponed: 2,
+          projectId: null,
+          keyTaskId: null,
+          notes: '',
+          substeps: [],
+          microstep: ''
+        },
+        {
+          id: 't-4',
+          title: 'Explorar referencias editoriales para próxima entrega',
+          day: 'hoy',
+          slot: 'ideas',
+          duration: 45,
+          energy: 'foco',
+          alarm: '',
+          isTop3: false,
+          done: false,
+          postponed: 0,
+          projectId: 'prj-2',
+          keyTaskId: null,
+          notes: 'Buscar composiciones limpias con buena jerarquía tipográfica.',
+          substeps: [],
+          microstep: ''
+        },
+        {
+          id: 't-5',
+          title: 'Ordenar agenda y prioridades de la semana',
+          day: 'manana',
+          slot: 'manana',
+          duration: 25,
+          energy: 'rapido',
+          alarm: '08:30',
+          isTop3: true,
+          done: false,
+          postponed: 0,
+          projectId: null,
+          keyTaskId: null,
+          notes: '',
+          substeps: [],
+          microstep: ''
+        }
+      ],
+      logs: [
+        {
+          id: 'log-1',
+          date: 'Ayer',
+          completedCount: 4,
+          note: 'Buen ritmo en la mañana; dejé listo el cierre antes de descansar.',
+          movedCount: 1
+        }
+      ],
+      firedAlarms: []
+    };
+
+    let state = loadState();
+    let focusInterval = null;
+    let lastScheduleDate = localDateIso();
+    let focusState = { taskId: null, remainingSec: 25 * 60, running: false };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cota_pwa_state_v1');
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function normalizeTaskDates() {
+      const today = localDateIso();
+      let changed = false;
+      state.tasks.forEach(task => {
+        if (task.done) return;
+        if (!task.planDate) {
+          task.planDate = task.day === 'manana' ? addDaysToIso(today, 1) : today;
+          changed = true;
+        }
+        if (task.planDate < today) {
+          task.planDate = today;
+          task.postponed = (task.postponed || 0) + 1;
+          task.isTop3 = false;
+          changed = true;
+        }
+        const day = dayForPlanDate(task.planDate);
+        if (task.day !== day) {
+          task.day = day;
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    if (normalizeTaskDates()) saveState();
+
+    function openDataModal() {
+      document.getElementById('importJsonInput').value = '';
+      document.getElementById('dataModal').classList.add('open');
+    }
+
+    function exportDataFile() {
+      const payload = {
+        app: 'Cota',
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `cota-respaldo-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Archivo de respaldo descargado');
+    }
+
+    async function copyExportJson() {
+      const payload = JSON.stringify({ app: 'Cota', exportedAt: new Date().toISOString(), data: state }, null, 2);
+      try {
+        await navigator.clipboard.writeText(payload);
+        showToast('JSON copiado al portapapeles');
+      } catch {
+        document.getElementById('importJsonInput').value = payload;
+        showToast('JSON colocado en el cuadro para copiar');
+      }
+    }
+
+    function applyImportedData(rawText) {
+      if (!rawText || !rawText.trim()) {
+        showToast('Pega o selecciona un JSON válido primero');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(rawText);
+        const incoming = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!incoming || !Array.isArray(incoming.tasks)) {
+          showToast('El formato del respaldo no corresponde a Cota');
+          return;
+        }
+        state = { ...structuredClone(DEFAULT_STATE), ...incoming };
+        normalizeTaskDates();
+        saveState();
+        applyTheme();
+        updateNotifyButton();
+        closeModal('dataModal');
+        render();
+        showToast('Datos importados con éxito');
+      } catch {
+        showToast('JSON inválido: revisa el contenido');
+      }
+    }
+
+    function importJsonText() {
+      const txt = document.getElementById('importJsonInput').value;
+      applyImportedData(txt);
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        applyImportedData(String(e.target?.result || ''));
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAppData() {
+      if (!confirm('¿Seguro que quieres borrar todas tus tareas, proyectos, pilares y cierres? Esta acción no se puede deshacer.')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('cota_pwa_state_v1');
+      state = structuredClone(DEFAULT_STATE);
+      state.pillars = [];
+      state.projects = [];
+      state.tasks = [];
+      state.logs = [];
+      state.firedAlarms = [];
+      saveState();
+      exitFocusMode();
+      applyTheme();
+      updateNotifyButton();
+      closeModal('dataModal');
+      render();
+      showToast('Cota quedó vacía');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀' : '☾';
+      document.getElementById('theme-color-meta').setAttribute('content', state.theme === 'dark' ? '#141210' : '#F7F3EB');
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.7);
+      } catch {}
+    }
+
+    async function requestNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Tu navegador no soporta notificaciones web');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateNotifyButton();
+      if (perm === 'granted') {
+        playChime();
+        new Notification('Cota · Avisos activados', {
+          body: 'Recibirás tus recordatorios programados cuando la app esté abierta o permitida.'
+        });
+        showToast('Recordatorios activados');
+      } else {
+        showToast('Permiso de avisos no concedido');
+      }
+    }
+
+    function updateNotifyButton() {
+      const label = document.getElementById('notifyLabel');
+      if (!('Notification' in window)) {
+        label.textContent = 'No disp.';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        label.textContent = 'Activos';
+        document.getElementById('notifyBtn').classList.add('active');
+      } else {
+        label.textContent = 'Avisos';
+      }
+    }
+
+    function parseNaturalInput(raw, targetDay) {
+      let text = raw.trim();
+      let alarm = '';
+      let duration = 25;
+      let energy = 'foco';
+      let slot = 'manana';
+
+      const timeMatch = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/) || text.match(/\ba las\s+([01]?\d|2[0-3])(?::([0-5]\d))?\s*(am|pm)?\b/i);
+      if (timeMatch) {
+        let hh = parseInt(timeMatch[1], 10);
+        const mm = timeMatch[2] ? timeMatch[2] : '00';
+        const mer = (timeMatch[3] || '').toLowerCase();
+        if (mer === 'pm' && hh < 12) hh += 12;
+        if (mer === 'am' && hh === 12) hh = 0;
+        alarm = `${String(hh).padStart(2, '0')}:${mm}`;
+        slot = hh < 12 ? 'manana' : (hh < 18 ? 'tarde' : 'noche');
+        text = text.replace(timeMatch[0], '').trim();
+      }
+
+      const durMatch = text.match(/\b(\d{1,3})\s*(m|min|mins|minutos|h|hora|horas)\b/i);
+      if (durMatch) {
+        const val = parseInt(durMatch[1], 10);
+        const unit = durMatch[2].toLowerCase();
+        duration = unit.startsWith('h') ? val * 60 : val;
+        text = text.replace(durMatch[0], '').trim();
+      }
+
+      if (/#foco|profundo/i.test(text)) { energy = 'foco'; text = text.replace(/#foco/gi, '').trim(); }
+      if (/#rapido|rápido|ligero/i.test(text)) { energy = 'rapido'; text = text.replace(/#r[aá]pido/gi, '').trim(); }
+      if (/#gestion|gestión|calle|recado/i.test(text)) { energy = 'gestion'; text = text.replace(/#gesti[oó]n/gi, '').trim(); }
+
+      if (/\btarde\b/i.test(text)) slot = 'tarde';
+      if (/\bnoche\b/i.test(text)) slot = 'noche';
+      if (/\bidea\b/i.test(text)) slot = 'ideas';
+
+      text = text.replace(/\s{2,}/g, ' ').trim();
+      return {
+        id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        title: text || 'Nueva tarea',
+        day: targetDay,
+        planDate: planDateForDay(targetDay),
+        slot,
+        duration: Math.max(5, duration),
+        energy,
+        alarm,
+        isTop3: false,
+        done: false,
+        postponed: 0,
+        projectId: null,
+        keyTaskId: null,
+        notes: '',
+        substeps: [],
+        microstep: ''
+      };
+    }
+
+    function addTaskFromInput(inputId, day) {
+      const inp = document.getElementById(inputId);
+      if (!inp || !inp.value.trim()) return;
+      const task = parseNaturalInput(inp.value, day);
+      state.tasks.unshift(task);
+      saveState();
+      inp.value = '';
+      render();
+      showToast(`Añadida a ${day === 'hoy' ? 'Hoy' : 'Mañana'} · ${task.duration}m`);
+    }
+
+    function toggleTaskDone(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.done = !task.done;
+      if (task.done) {
+        task.completedDate = localDateIso();
+        task.isTop3 = false;
+        playChime();
+        if (task.projectId && task.keyTaskId) {
+          const prj = state.projects.find(p => p.id === task.projectId);
+          const kt = prj?.keyTasks.find(k => k.id === task.keyTaskId);
+          if (kt) {
+            kt.done = true;
+            kt.completedDate = task.completedDate;
+          }
+        }
+        if (task.recurrence === 'daily' || task.recurrence === 'weekly') {
+          const interval = task.recurrence === 'daily' ? 1 : 7;
+          const today = localDateIso();
+          const baseDate = task.dueDate && task.dueDate > today ? task.dueDate : today;
+          const nextDate = addDaysToIso(baseDate, interval);
+          state.tasks.unshift({
+            ...task,
+            id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            title: task.title,
+            day: dayForPlanDate(nextDate),
+            planDate: nextDate,
+            dueDate: nextDate,
+            keyTaskId: null,
+            done: false,
+            completedDate: '',
+            generatedFromTaskId: task.id,
+            reviewedWeek: '',
+            isTop3: false,
+            postponed: 0,
+            alarm: '',
+            substeps: [],
+            microstep: ''
+          });
+        }
+      } else if (task.projectId && task.keyTaskId) {
+        delete task.completedDate;
+        state.tasks = state.tasks.filter(next => !(next.generatedFromTaskId === task.id && !next.done));
+        const prj = state.projects.find(p => p.id === task.projectId);
+        const kt = prj?.keyTasks.find(k => k.id === task.keyTaskId);
+        if (kt) {
+          kt.done = false;
+          delete kt.completedDate;
+        }
+      } else {
+        delete task.completedDate;
+        state.tasks = state.tasks.filter(next => !(next.generatedFromTaskId === task.id && !next.done));
+      }
+      saveState();
+      render();
+    }
+
+    function toggleTop3(taskId, dayContext) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const d = dayContext || task.day;
+      const currentTop = state.tasks.filter(t => t.day === d && t.isTop3 && !t.done);
+      if (!task.isTop3 && currentTop.length >= 3) {
+        showToast('Ya tienes 3 prioridades en el Top 3');
+        return;
+      }
+      task.isTop3 = !task.isTop3;
+      saveState();
+      render();
+    }
+
+    function assignTaskToTomorrowSlot(taskId, slot) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (task.day === 'hoy' && !task.done) {
+        task.postponed = (task.postponed || 0) + 1;
+      }
+      task.day = 'manana';
+      task.planDate = planDateForDay('manana');
+      task.slot = slot;
+      task.isTop3 = false;
+      saveState();
+      render();
+      const slotName = slot === 'manana' ? 'Mañana' : (slot === 'tarde' ? 'Tarde' : 'Noche');
+      showToast(`Asignada a ${slotName} de mañana`);
+    }
+
+    function assignKeyTaskToTomorrowSlot(projectId, keyTaskId, slot) {
+      const prj = state.projects.find(p => p.id === projectId);
+      const kt = prj?.keyTasks.find(k => k.id === keyTaskId);
+      if (!prj || !kt) return;
+
+      const existing = state.tasks.find(t => t.keyTaskId === kt.id && !t.done);
+      if (existing) {
+        existing.day = 'manana';
+        existing.planDate = planDateForDay('manana');
+        existing.slot = slot;
+        existing.isTop3 = false;
+      } else {
+        state.tasks.unshift({
+          id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          title: kt.title,
+          day: 'manana',
+          planDate: planDateForDay('manana'),
+          slot,
+          duration: kt.duration || 30,
+          energy: kt.energy || 'foco',
+          alarm: '',
+          isTop3: false,
+          done: false,
+          postponed: 0,
+          projectId: prj.id,
+          keyTaskId: kt.id,
+          notes: `Vinculada al proyecto: ${prj.name}`,
+          substeps: [],
+          microstep: ''
+        });
+      }
+      saveState();
+      render();
+      const slotName = slot === 'manana' ? 'Mañana' : (slot === 'tarde' ? 'Tarde' : 'Noche');
+      showToast(`Hito enviado a ${slotName} de mañana`);
+    }
+
+    function moveTaskToTomorrow(taskId) {
+      assignTaskToTomorrowSlot(taskId, 'manana');
+    }
+
+    function moveTaskToToday(taskId, slot = 'manana') {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.day = 'hoy';
+      task.planDate = planDateForDay('hoy');
+      task.slot = slot;
+      task.isTop3 = false;
+      saveState();
+      render();
+      showToast('Pasada a Hoy');
+    }
+
+    function generateMicrostep(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.microstep = `Primer paso de 5 min: abrir "${task.title}" y definir solo la primera acción concreta.`;
+      saveState();
+      render();
+      showToast('Micro-paso de 5 min creado');
+    }
+
+    function formatMinutes(mins) {
+      if (mins < 60) return `${mins}m`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function energyLabel(e) {
+      if (e === 'foco') return '✦ Foco profundo';
+      if (e === 'gestion') return '◈ Gestión';
+      return '⚡ Rápido';
+    }
+
+    function slotMeta(slot) {
+      const map = {
+        manana: { icon: '◐', label: 'Bloque Mañana' },
+        tarde: { icon: '◑', label: 'Bloque Tarde' },
+        noche: { icon: '◒', label: 'Bloque Noche' },
+        ideas: { icon: '✧', label: 'Bandeja de Ideas' }
+      };
+      return map[slot] || map.manana;
+    }
+
+    function sectionBadgeText(list) {
+      const open = list.filter(t => !t.done);
+      const mins = open.reduce((acc, t) => acc + (Number(t.duration) || 0), 0);
+      const count = open.length;
+      const label = count === 1 ? '1 tarea' : `${count} tareas`;
+      return mins > 0 ? `${label} · ${formatMinutes(mins)}` : `${label}`;
+    }
+
+    function renderTaskCard(task, dayView) {
+      const prj = task.projectId ? state.projects.find(p => p.id === task.projectId) : null;
+      const showMicroBtn = !task.done && (task.postponed >= 2 || task.microstep);
+
+      return `
+        <div class="task-card ${task.isTop3 && !task.done ? 'is-top3' : ''} ${task.done ? 'done' : ''}">
+          <div class="task-main">
+            <button class="check-btn ${task.done ? 'checked' : ''}" onclick="toggleTaskDone('${task.id}')" aria-label="Completar tarea">
+              ${task.done ? '✓' : ''}
+            </button>
+            <div class="task-body" onclick="openTaskDetail('${task.id}')">
+              <div class="task-title">${escapeHtml(task.title)}</div>
+              <div class="task-meta">
+                <span class="meta-pill">${energyLabel(task.energy)}</span>
+                <span class="meta-pill">${task.duration}m</span>
+                ${task.dueDate ? `<span class="meta-pill ${!task.done && task.dueDate < localDateIso() ? 'overdue' : ''}">${!task.done && task.dueDate < localDateIso() ? 'Vencida · ' : task.dueDate === localDateIso() && !task.done ? 'Vence hoy · ' : 'Fecha · '}${formatDateIso(task.dueDate)}</span>` : ''}
+                ${task.alarm ? `<span class="meta-pill alarm">🔔 ${task.alarm}</span>` : ''}
+                ${prj ? `<span class="meta-pill project" onclick="event.stopPropagation(); openProjectDetail('${prj.id}')">❖ ${escapeHtml(prj.name)}</span>` : ''}
+                ${task.postponed > 0 ? `<span class="meta-pill postponed">Pospuesta ${task.postponed}×</span>` : ''}
+                ${task.substeps?.length ? `<span class="meta-pill">☑ ${task.substeps.filter(s=>s.done).length}/${task.substeps.length}</span>` : ''}
+              </div>
+            </div>
+            <div class="task-actions">
+              ${!task.done ? `
+                <button class="focus-play-btn" onclick="startFocusMode('${task.id}')" title="Iniciar Modo Enfoque">▶</button>
+              ` : ''}
+              ${dayView !== 'programada' ? `
+                <button class="mini-action ${task.isTop3 ? 'starred' : ''}" onclick="toggleTop3('${task.id}', '${dayView}')" title="Marcar en Top 3">
+                  ${task.isTop3 ? '★' : '☆'}
+                </button>
+              ` : ''}
+              ${dayView === 'hoy' && !task.done ? `
+                <button class="mini-action" onclick="moveTaskToTomorrow('${task.id}')" title="Mover a mañana">↷</button>
+              ` : ''}
+              ${dayView === 'manana' && !task.done ? `
+                <button class="mini-action" onclick="moveTaskToToday('${task.id}', 'manana')" title="Pasar a hoy">↶</button>
+              ` : ''}
+            </div>
+          </div>
+          ${showMicroBtn ? `
+            <div class="microstep-box">
+              ${task.microstep
+                ? `<span><strong>Micro-paso:</strong> ${escapeHtml(task.microstep)}</span>`
+                : `<span>¿Lleva tiempo esperando? Empieza por algo mínimo.</span>
+                   <button class="chip-btn" onclick="generateMicrostep('${task.id}')">Paso 5m</button>`
+              }
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function getPendingPoolForTomorrow() {
+      const pool = [];
+
+      state.tasks
+        .filter(t => t.day === 'hoy' && !t.done)
+        .forEach(t => {
+          const prj = t.projectId ? state.projects.find(p => p.id === t.projectId) : null;
+          pool.push({
+            kind: 'task',
+            id: t.id,
+            title: t.title,
+            duration: t.duration || 25,
+            energy: t.energy || 'foco',
+            sourceLabel: t.slot === 'ideas' ? 'Ideas de Hoy' : `Hoy · ${slotMeta(t.slot).label.replace('Bloque ', '')}`,
+            projectName: prj ? prj.name : '',
+            origin: t.slot === 'ideas' ? 'ideas' : 'hoy'
+          });
+        });
+
+      state.projects.forEach(prj => {
+        (prj.keyTasks || []).forEach(kt => {
+          if (kt.done) return;
+          const alreadyTomorrow = state.tasks.some(t => t.keyTaskId === kt.id && t.day === 'manana' && !t.done);
+          if (!alreadyTomorrow) {
+            pool.push({
+              kind: 'keytask',
+              projectId: prj.id,
+              keyTaskId: kt.id,
+              title: kt.title,
+              duration: kt.duration || 30,
+              energy: kt.energy || 'foco',
+              sourceLabel: `Proyecto · ${prj.name}`,
+              projectName: prj.name,
+              origin: 'proyectos'
+            });
+          }
+        });
+      });
+
+      return pool;
+    }
+
+    function setTomorrowFilter(filter) {
+      state.tomorrowPoolFilter = filter;
+      saveState();
+      render();
+    }
+
+    function renderTomorrowPlannerPool() {
+      const allPool = getPendingPoolForTomorrow();
+      const filter = state.tomorrowPoolFilter || 'todas';
+      const filtered = allPool.filter(item => {
+        if (filter === 'todas') return true;
+        return item.origin === filter;
+      });
+
+      return `
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">▤</span>
+              <h2 class="section-title">Selector de pendientes para mañana</h2>
+            </div>
+            <span class="section-badge">${filtered.length} disponibles</span>
+          </div>
+          <div class="pool-card">
+            <div class="pool-filter-row">
+              <button class="chip-btn ${filter === 'todas' ? 'active' : ''}" onclick="setTomorrowFilter('todas')">Todas (${allPool.length})</button>
+              <button class="chip-btn ${filter === 'hoy' ? 'active' : ''}" onclick="setTomorrowFilter('hoy')">Hoy</button>
+              <button class="chip-btn ${filter === 'ideas' ? 'active' : ''}" onclick="setTomorrowFilter('ideas')">Ideas</button>
+              <button class="chip-btn ${filter === 'proyectos' ? 'active' : ''}" onclick="setTomorrowFilter('proyectos')">Proyectos</button>
+            </div>
+            ${filtered.length
+              ? filtered.map(item => {
+                  const actionCall = item.kind === 'task'
+                    ? `assignTaskToTomorrowSlot('${item.id}', SLOT)`
+                    : `assignKeyTaskToTomorrowSlot('${item.projectId}', '${item.keyTaskId}', SLOT)`;
+                  return `
+                    <div class="pool-item">
+                      <div class="pool-item-top">
+                        <div>
+                          <div style="font-weight:600;font-size:0.92rem;">${escapeHtml(item.title)}</div>
+                          <div class="task-meta" style="margin-top:5px;">
+                            <span class="meta-pill">${escapeHtml(item.sourceLabel)}</span>
+                            <span class="meta-pill">${energyLabel(item.energy)}</span>
+                            <span class="meta-pill">${item.duration}m</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="pool-slot-actions">
+                        <span style="font-size:0.74rem;color:var(--text-muted);margin-right:2px;">Enviar a:</span>
+                        <button class="chip-btn" style="padding:5px 10px;" onclick="${actionCall.replace('SLOT', "'manana'")}">◐ Mañana</button>
+                        <button class="chip-btn" style="padding:5px 10px;" onclick="${actionCall.replace('SLOT', "'tarde'")}">◑ Tarde</button>
+                        <button class="chip-btn" style="padding:5px 10px;" onclick="${actionCall.replace('SLOT', "'noche'")}">◒ Noche</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+              : `<div class="empty-state">No hay pendientes abiertos en este filtro.</div>`
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDayView(dayKey) {
+      const isToday = dayKey === 'hoy';
+      const capMin = isToday ? state.dailyCapacityMin : state.tomorrowCapacityMin;
+      const dayTasks = state.tasks.filter(t => t.day === dayKey);
+      const plannedMin = dayTasks.filter(t => !t.done).reduce((s, t) => s + (Number(t.duration) || 0), 0);
+      const pct = Math.min(100, Math.round((plannedMin / Math.max(1, capMin)) * 100));
+      const top3Tasks = dayTasks.filter(t => t.isTop3 && !t.done).slice(0, 3);
+
+      const slots = isToday
+        ? ['manana', 'tarde', 'noche', 'ideas']
+        : ['manana', 'tarde', 'noche'];
+
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">${isToday ? 'Ejecución diaria · Cota' : 'Planeador del día siguiente · Cota'}</div>
+          <h1 class="hero-title">${isToday ? 'Hoy' : 'Mañana'}</h1>
+          <p class="hero-subtitle">
+            ${isToday
+              ? 'Claridad en el foco, sin listas interminables ni ruido.'
+              : 'Revisa tus pendientes abiertos y decide qué harás en Mañana, Tarde o Noche.'}
+          </p>
+        </section>
+
+        <section class="capacity-card">
+          <div class="capacity-top">
+            <span class="capacity-label">Capacidad planeada</span>
+            <span class="capacity-meta">${formatMinutes(plannedMin)} / ${formatMinutes(capMin)}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${plannedMin > capMin ? 'over' : ''}" style="width:${pct}%"></div>
+          </div>
+          <div class="quick-strip">
+            <button class="chip-btn" onclick="openCompass()">🧭 ¿Qué hago ahora?</button>
+            <button class="chip-btn" onclick="openShutdown()">🌙 Cierre del día</button>
+            ${!isToday ? `
+              <button class="chip-btn" onclick="pullOpenTasksFromToday()">⤵ Pasar pendientes de Hoy</button>
+            ` : ''}
+          </div>
+        </section>
+
+        <section class="capture-box">
+          <div class="capture-row">
+            <input
+              type="text"
+              class="capture-input"
+              id="capture-${dayKey}"
+              placeholder="${isToday ? 'Ej. Llamar al proveedor 16:00 30m #gestion' : 'Ej. Revisar planos 09:00 45m #foco'}"
+              onkeydown="if(event.key==='Enter') addTaskFromInput('capture-${dayKey}', '${dayKey}')"
+            />
+            <button class="capture-btn" onclick="addTaskFromInput('capture-${dayKey}', '${dayKey}')">+ Añadir</button>
+          </div>
+          <div class="capture-hints">
+            <span>Detecta solo:</span>
+            <span class="hint-tag">16:30</span>
+            <span class="hint-tag">45m</span>
+            <span class="hint-tag">#foco</span>
+            <span class="hint-tag">#rapido</span>
+            <span class="hint-tag">#gestion</span>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">★</span>
+              <h2 class="section-title">Top 3 ${isToday ? 'del Día' : 'de Mañana'}</h2>
+            </div>
+            <span class="section-badge">${top3Tasks.length} / 3 elegidas</span>
+          </div>
+          <div class="top3-grid">
+            ${[0, 1, 2].map(i => {
+              const item = top3Tasks[i];
+              if (item) {
+                return `
+                  <div class="top3-slot filled">
+                    <div>
+                      <div style="font-size:0.7rem;font-family:var(--font-mono);color:var(--accent-primary);">COTA 0${i + 1} · ${item.duration}m</div>
+                      <div style="font-weight:600;margin-top:2px;">${escapeHtml(item.title)}</div>
+                    </div>
+                    <button class="focus-play-btn" onclick="startFocusMode('${item.id}')">▶</button>
+                  </div>
+                `;
+              }
+              return `<div class="top3-slot"><span>Espacio libre 0${i + 1} · Marca ★ en una tarea</span></div>`;
+            }).join('')}
+          </div>
+        </section>
+
+        ${!isToday ? renderTomorrowPlannerPool() : ''}
+
+        ${slots.map(slot => {
+          const meta = slotMeta(slot);
+          const list = dayTasks.filter(t => t.slot === slot);
+          return `
+            <section class="section-block">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <span class="section-icon">${meta.icon}</span>
+                  <h2 class="section-title">${meta.label}</h2>
+                </div>
+                <span class="section-badge">${sectionBadgeText(list)}</span>
+              </div>
+              <div class="task-list">
+                ${list.length
+                  ? list.map(t => renderTaskCard(t, dayKey)).join('')
+                  : `<div class="empty-state">Sin tareas en este bloque por ahora.</div>`
+                }
+              </div>
+            </section>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function pullOpenTasksFromToday() {
+      const openToday = state.tasks.filter(t => t.day === 'hoy' && !t.done && t.slot !== 'ideas');
+      if (!openToday.length) {
+        showToast('No hay pendientes abiertos en Hoy');
+        return;
+      }
+      openToday.forEach(t => {
+        t.day = 'manana';
+        t.planDate = planDateForDay('manana');
+        t.isTop3 = false;
+        t.postponed = (t.postponed || 0) + 1;
+      });
+      saveState();
+      render();
+      showToast(`${openToday.length} tarea(s) movidas a Mañana`);
+    }
+
+    function renderPendingView() {
+      const openTasks = state.tasks.filter(task => !task.done);
+      const openMilestones = state.projects.flatMap(project =>
+        (project.keyTasks || [])
+          .filter(keyTask => !keyTask.done && !openTasks.some(task => task.keyTaskId === keyTask.id))
+          .map(keyTask => ({ project, keyTask }))
+      );
+      const total = openTasks.length + openMilestones.length;
+
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Todo lo que sigue abierto</div>
+          <h1 class="hero-title">Pendientes</h1>
+          <p class="hero-subtitle">Revisa lo que falta, decide cuándo hacerlo y evita que los hitos de tus proyectos se pierdan.</p>
+        </section>
+
+        <div class="capacity-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-weight:600;">${total} por resolver</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">${openTasks.length} tareas · ${openMilestones.length} hitos sin programar</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="chip-btn" onclick="openCompass()">🧭 Elegir siguiente paso</button>
+            <button class="chip-btn" onclick="openWeeklyReview()">Revisión semanal</button>
+          </div>
+        </div>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◷</span>
+              <h2 class="section-title">Tareas abiertas</h2>
+            </div>
+            <span class="section-badge">${openTasks.length}</span>
+          </div>
+          <div class="task-list">
+            ${openTasks.length
+              ? openTasks.map(task => `
+                <div>
+                  <div class="task-meta" style="margin:0 0 5px 4px;">
+                    <span class="meta-pill">${task.day === 'hoy' ? 'Hoy' : task.day === 'manana' ? 'Mañana' : task.day === 'programada' ? `Programada · ${formatDateIso(task.planDate)}` : 'Sin asignar'}</span>
+                  </div>
+                  ${renderTaskCard(task, task.day)}
+                  ${task.day === 'programada' ? `
+                    <div style="display:flex;gap:6px;margin:6px 0 0 4px;">
+                      <button class="chip-btn" onclick="moveTaskToToday('${task.id}')">Planear hoy</button>
+                      <button class="chip-btn" onclick="moveTaskToTomorrow('${task.id}')">Planear mañana</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')
+              : `<div class="empty-state">No tienes tareas abiertas. ¡Buen trabajo!</div>`
+            }
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">❖</span>
+              <h2 class="section-title">Hitos de proyecto sin programar</h2>
+            </div>
+            <span class="section-badge">${openMilestones.length}</span>
+          </div>
+          ${openMilestones.length
+            ? openMilestones.map(({ project, keyTask }) => `
+              <div class="project-card" style="padding:13px 15px;margin-bottom:10px;">
+                <div style="font-weight:600;">${escapeHtml(keyTask.title)}</div>
+                <div class="task-meta">
+                  <button class="meta-pill project" style="cursor:pointer;" onclick="openProjectDetail('${project.id}')">❖ ${escapeHtml(project.name)}</button>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                  <button class="chip-btn" onclick="sendKeyTaskToDay('${project.id}', '${keyTask.id}', 'hoy')">A Hoy</button>
+                  <button class="chip-btn" onclick="sendKeyTaskToDay('${project.id}', '${keyTask.id}', 'manana')">A Mañana</button>
+                  <button class="chip-btn" onclick="toggleProjectKeyTask('${project.id}', '${keyTask.id}')">Marcar hecho</button>
+                </div>
+              </div>
+            `).join('')
+            : `<div class="empty-state">No hay hitos de proyecto pendientes sin programar.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderHorizonView() {
+      const sub = state.horizonSubtab;
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Visión en cascada · Anual, Mensual, Semanal y SMART</div>
+          <h1 class="hero-title">Horizonte</h1>
+          <p class="hero-subtitle">Toca cualquier proyecto para ver todos sus hitos o filtra lo clave de la semana.</p>
+        </section>
+
+        <div class="horizon-tabs">
+          <button class="chip-btn ${sub === 'proyectos' ? 'active' : ''}" onclick="setHorizonSub('proyectos')">Proyectos SMART</button>
+          <button class="chip-btn ${sub === 'semana' ? 'active' : ''}" onclick="setHorizonSub('semana')">Semana</button>
+          <button class="chip-btn ${sub === 'revision' ? 'active' : ''}" onclick="setHorizonSub('revision')">Revisión semanal</button>
+          <button class="chip-btn ${sub === 'mensual' ? 'active' : ''}" onclick="setHorizonSub('mensual')">Mensual</button>
+          <button class="chip-btn ${sub === 'anual' ? 'active' : ''}" onclick="setHorizonSub('anual')">Anual</button>
+          <button class="btn-primary" style="margin-left:auto;padding:7px 14px;font-size:0.8rem;" onclick="openProjectModal()">+ Proyecto</button>
+        </div>
+
+        ${sub === 'proyectos' ? renderProjectsSubtab() : ''}
+        ${sub === 'semana' ? renderWeeklySubtab() : ''}
+        ${sub === 'revision' ? renderWeeklyReviewSubtab() : ''}
+        ${sub === 'anual' ? renderAnnualSubtab() : ''}
+        ${sub === 'mensual' ? renderMonthlySubtab() : ''}
+      `;
+    }
+
+    function setHorizonSub(name) {
+      state.horizonSubtab = name;
+      saveState();
+      render();
+    }
+
+    function setProjectViewFilter(key, value) {
+      state[key] = value;
+      saveState();
+      render();
+    }
+
+    function openWeeklyReview() {
+      state.activeTab = 'horizonte';
+      state.horizonSubtab = 'revision';
+      saveState();
+      render();
+    }
+
+    function setWeekFilter(val) {
+      state.weekFilter = val;
+      saveState();
+      render();
+    }
+
+    function renderWeeklySubtab() {
+      const wf = state.weekFilter || 'esta';
+      const weeklyItems = [];
+
+      state.projects.forEach(prj => {
+        (prj.keyTasks || []).forEach(kt => {
+          const itemWeek = kt.week || 'esta';
+          if (wf === 'todas' || itemWeek === wf) {
+            weeklyItems.push({
+              projectId: prj.id,
+              projectName: prj.name,
+              kt
+            });
+          }
+        });
+      });
+
+      const openWeekly = weeklyItems.filter(w => !w.kt.done);
+      const totalMins = openWeekly.reduce((s, w) => s + (w.kt.duration || 30), 0);
+
+      return `
+        <div class="capacity-card">
+          <div class="capacity-top">
+            <span class="capacity-label">Carga semanal de hitos</span>
+            <span class="capacity-meta">${openWeekly.length} pendientes · ${formatMinutes(totalMins)}</span>
+          </div>
+          <div class="pool-filter-row" style="margin-bottom:0;margin-top:8px;">
+            <button class="chip-btn ${wf === 'esta' ? 'active' : ''}" onclick="setWeekFilter('esta')">Esta semana</button>
+            <button class="chip-btn ${wf === 'proxima' ? 'active' : ''}" onclick="setWeekFilter('proxima')">Próxima semana</button>
+            <button class="chip-btn ${wf === 'sin_fecha' ? 'active' : ''}" onclick="setWeekFilter('sin_fecha')">Backlog / Sin fecha</button>
+            <button class="chip-btn ${wf === 'todas' ? 'active' : ''}" onclick="setWeekFilter('todas')">Todos los hitos</button>
+          </div>
+        </div>
+
+        ${weeklyItems.length
+          ? weeklyItems.map(({ projectId, projectName, kt }) => `
+            <div class="project-card" style="padding:13px 15px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <div style="min-width:0;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                    <span class="meta-pill project" style="cursor:pointer;" onclick="openProjectDetail('${projectId}')">❖ ${escapeHtml(projectName)}</span>
+                    <span class="meta-pill">${energyLabel(kt.energy || 'foco')}</span>
+                    <span class="meta-pill">${kt.duration || 30}m</span>
+                  </div>
+                  <div style="font-weight:600;${kt.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">
+                    ${kt.done ? '✓ ' : ''}${escapeHtml(kt.title)}
+                  </div>
+                </div>
+                ${!kt.done ? `
+                  <div style="display:flex;gap:5px;flex-shrink:0;">
+                    <button class="chip-btn" style="padding:5px 10px;" onclick="sendKeyTaskToDay('${projectId}', '${kt.id}', 'hoy')">A Hoy</button>
+                    <button class="chip-btn" style="padding:5px 10px;" onclick="sendKeyTaskToDay('${projectId}', '${kt.id}', 'manana')">A Mañana</button>
+                  </div>
+                ` : `<span class="meta-pill">Logrado</span>`}
+              </div>
+            </div>
+          `).join('')
+          : `<div class="empty-state">No hay hitos asignados a este filtro semanal. Abre un proyecto para programar sus hitos.</div>`
+        }
+      `;
+    }
+
+    function renderWeeklyReviewSubtab() {
+      const weekStart = currentWeekStartIso();
+      const today = localDateIso();
+      const weekEnd = addDaysToIso(weekStart, 6);
+      const openTasks = state.tasks.filter(task => !task.done);
+      const reviewedCount = openTasks.filter(task => task.reviewedWeek === weekStart).length;
+      const completedTasksThisWeek = state.tasks.filter(task =>
+        task.done && task.completedDate >= weekStart && task.completedDate <= today
+      );
+      const completedMilestonesThisWeek = state.projects.flatMap(project =>
+        (project.keyTasks || [])
+          .filter(keyTask => keyTask.done && keyTask.completedDate >= weekStart && keyTask.completedDate <= today)
+          .map(keyTask => ({ project, keyTask }))
+      );
+      const completedCount = completedTasksThisWeek.length + completedMilestonesThisWeek.length;
+
+      return `
+        <div class="capacity-card">
+          <div class="capacity-top">
+            <span class="capacity-label">Cierre de semana · ${formatDateIso(weekStart)} – ${formatDateIso(weekEnd)}</span>
+            <span class="capacity-meta">${reviewedCount}/${openTasks.length} revisadas</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--text-secondary);">
+            Celebra lo completado y decide qué hacer con cada tarea abierta: mantener, reprogramar o descartar.
+          </div>
+          <div class="quick-strip">
+            <span class="meta-pill project">${completedCount} avances esta semana</span>
+            <span class="meta-pill ${openTasks.filter(task => task.dueDate && task.dueDate < today).length ? 'overdue' : ''}">
+              ${openTasks.filter(task => task.dueDate && task.dueDate < today).length} vencidas
+            </span>
+            <button class="chip-btn" onclick="showAllPending()">Ver todos los pendientes</button>
+          </div>
+        </div>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◷</span>
+              <h2 class="section-title">Decisiones pendientes</h2>
+            </div>
+            <span class="section-badge">${openTasks.length}</span>
+          </div>
+          ${openTasks.length
+            ? openTasks.map(task => `
+              <article class="project-card" style="padding:13px 15px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                  <div style="min-width:0;cursor:pointer;" onclick="openTaskDetail('${task.id}')">
+                    <div style="font-weight:600;">${escapeHtml(task.title)}</div>
+                    <div class="task-meta">
+                      <span class="meta-pill">${task.day === 'hoy' ? 'Hoy' : task.day === 'manana' ? 'Mañana' : `Programada · ${formatDateIso(task.planDate)}`}</span>
+                      ${task.dueDate ? `<span class="meta-pill ${task.dueDate < today ? 'overdue' : ''}">${task.dueDate < today ? 'Vencida · ' : 'Fecha · '}${formatDateIso(task.dueDate)}</span>` : ''}
+                      ${task.postponed ? `<span class="meta-pill postponed">Pospuesta ${task.postponed}×</span>` : ''}
+                    </div>
+                  </div>
+                  ${task.reviewedWeek === weekStart ? '<span class="meta-pill project">Revisada</span>' : ''}
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                  ${task.reviewedWeek !== weekStart ? `<button class="chip-btn" onclick="markTaskReviewed('${task.id}')">Mantener</button>` : ''}
+                  <button class="chip-btn" onclick="replanReviewTask('${task.id}', 'hoy')">Reprogramar a Hoy</button>
+                  <button class="chip-btn" onclick="replanReviewTask('${task.id}', 'manana')">Reprogramar a Mañana</button>
+                  <button class="chip-btn" style="color:var(--accent-primary);" onclick="discardReviewedTask('${task.id}')">Descartar tarea</button>
+                </div>
+              </article>
+            `).join('')
+            : `<div class="empty-state">No quedan tareas abiertas para revisar. ¡Semana despejada!</div>`
+          }
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">✓</span>
+              <h2 class="section-title">Lo que sí avanzó</h2>
+            </div>
+            <span class="section-badge">${completedCount}</span>
+          </div>
+          ${completedCount
+            ? `${completedTasksThisWeek.map(task => `
+              <div class="key-task-item">
+                <span>✓ ${escapeHtml(task.title)}</span>
+                <span class="meta-pill">${formatDateIso(task.completedDate)}</span>
+              </div>
+            `).join('')}
+            ${completedMilestonesThisWeek.map(({ project, keyTask }) => `
+              <div class="key-task-item">
+                <span>✓ ${escapeHtml(keyTask.title)} · ${escapeHtml(project.name)}</span>
+                <span class="meta-pill">${formatDateIso(keyTask.completedDate)}</span>
+              </div>
+            `).join('')}`
+            : `<div class="empty-state">Completa tareas durante la semana para ver tus avances aquí.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function showAllPending() {
+      state.activeTab = 'pendientes';
+      saveState();
+      render();
+    }
+
+    function markTaskReviewed(taskId) {
+      const task = state.tasks.find(item => item.id === taskId);
+      if (!task) return;
+      task.reviewedWeek = currentWeekStartIso();
+      saveState();
+      render();
+    }
+
+    function replanReviewTask(taskId, day) {
+      const task = state.tasks.find(item => item.id === taskId);
+      if (!task) return;
+      task.reviewedWeek = currentWeekStartIso();
+      if (day === 'hoy') moveTaskToToday(taskId);
+      else moveTaskToTomorrow(taskId);
+    }
+
+    function discardReviewedTask(taskId) {
+      const task = state.tasks.find(item => item.id === taskId);
+      if (!task) return;
+      const linkedKeyTask = task.keyTaskId
+        ? state.projects.find(project => project.id === task.projectId)?.keyTasks.find(keyTask => keyTask.id === task.keyTaskId)
+        : null;
+      const milestoneNote = linkedKeyTask ? ' El hito vinculado seguirá en Pendientes para que puedas retomarlo.' : '';
+      if (!confirm(`¿Descartar la tarea "${task.title}"?${milestoneNote} Esta acción no se puede deshacer.`)) return;
+      state.tasks = state.tasks.filter(item => item.id !== taskId);
+      saveState();
+      render();
+      showToast('Tarea descartada');
+    }
+
+    function renderProjectsSubtab() {
+      const templateFilter = state.projectTemplateFilter || 'all';
+      const tagFilter = state.projectTagFilter || 'all';
+      const projects = state.projects.filter(project =>
+        (templateFilter === 'all' || (project.templateId || 'general') === templateFilter) &&
+        (tagFilter === 'all' || CotaCore.normalizeTags(project.tags).includes(tagFilter))
+      );
+      const filters = `
+        <div class="pool-filter-row" style="margin-bottom:12px;">
+          <select aria-label="Filtrar proyectos por plantilla" onchange="setProjectViewFilter('projectTemplateFilter', this.value)" style="width:auto;">
+            <option value="all" ${templateFilter === 'all' ? 'selected' : ''}>Todas las plantillas</option>
+            ${CotaCore.projectTemplates.map(template => `<option value="${template.id}" ${templateFilter === template.id ? 'selected' : ''}>${escapeHtml(template.label)}</option>`).join('')}
+          </select>
+          <select aria-label="Filtrar proyectos por etiqueta" onchange="setProjectViewFilter('projectTagFilter', this.value)" style="width:auto;">
+            <option value="all" ${tagFilter === 'all' ? 'selected' : ''}>Todas las etiquetas</option>
+            ${CotaCore.getTags().map(tag => `<option value="${escapeAttr(tag)}" ${tagFilter === tag ? 'selected' : ''}>#${escapeHtml(tag)}</option>`).join('')}
+          </select>
+          <span class="section-badge">${projects.length} proyecto(s)</span>
+        </div>`;
+      if (!projects.length) {
+        return filters + `<div class="empty-state">${state.projects.length ? 'No hay proyectos que coincidan con estos filtros.' : 'Crea tu primer proyecto SMART o usa una plantilla para empezar con una estructura clara.'}</div>`;
+      }
+      return filters + projects.map(prj => {
+        const pillar = state.pillars.find(p => p.id === prj.pillarId);
+        const doneCount = prj.keyTasks.filter(k => k.done).length;
+        const totalCount = prj.keyTasks.length;
+        const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+        const template = CotaCore.getProjectTemplate(prj.templateId);
+
+        return `
+          <article class="project-card clickable" onclick="openProjectDetail('${prj.id}')">
+            <div class="project-head">
+              <div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  ${pillar ? `<span class="meta-pill project">${escapeHtml(pillar.name)}</span>` : ''}
+                  ${prj.area ? `<span class="meta-pill">${escapeHtml(CotaCore.areas.find(area => area.id === prj.area)?.label || prj.area)}</span>` : ''}
+                  ${template.id !== 'general' ? `<span class="meta-pill">${escapeHtml(template.label)}</span>` : ''}
+                  <span class="meta-pill">${escapeHtml(prj.month)}</span>
+                  <span class="meta-pill">Meta: ${escapeHtml(prj.smart.t || '—')}</span>
+                </div>
+                <h3 class="project-title">${escapeHtml(prj.name)}</h3>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+                  ${CotaCore.normalizeTags(prj.tags).map(tag => `<span class="meta-pill">#${escapeHtml(tag)}</span>`).join('')}
+                </div>
+              </div>
+              <span class="section-badge">${pct}% · ${doneCount}/${totalCount} hitos</span>
+            </div>
+
+            <div class="progress-track" style="margin-bottom:10px;">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+
+            <div class="smart-grid">
+              <div><strong>S · Específico:</strong> ${escapeHtml(prj.smart.s || '—')}</div>
+              <div><strong>M · Medible:</strong> ${escapeHtml(prj.smart.m || '—')}</div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.82rem;color:var(--accent-primary);font-weight:500;">
+              <span>Ver todos los hitos, KRs y ficha SMART</span>
+              <span>Abrir ficha →</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openProjectDetail(projectId) {
+      const prj = state.projects.find(p => p.id === projectId);
+      if (!prj) return;
+      const pillar = state.pillars.find(p => p.id === prj.pillarId);
+      const doneCount = prj.keyTasks.filter(k => k.done).length;
+      const pct = prj.keyTasks.length ? Math.round((doneCount / prj.keyTasks.length) * 100) : 0;
+      const workspace = CotaCore.loadWorkspace();
+      const relatedNotes = workspace.notes.filter(note => note.projectId === prj.id);
+      const relatedStudies = workspace.studies.filter(study => study.projectId === prj.id);
+      const finance = CotaCore.getFinanceState();
+      const relatedTransactions = (finance?.transactions || []).filter(tx => tx.projectId === prj.id);
+      const relatedCommitments = (finance?.commitments || []).filter(item => item.projectId === prj.id);
+      const money = value => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(value) || 0);
+
+      document.getElementById('projectDetailTitle').textContent = prj.name;
+      const body = document.getElementById('projectDetailBody');
+
+      body.innerHTML = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          ${pillar ? `<span class="meta-pill project">${escapeHtml(pillar.name)}</span>` : ''}
+          <span class="meta-pill">${escapeHtml(prj.month)}</span>
+          <span class="meta-pill">Fecha meta: ${escapeHtml(prj.smart.t || '—')}</span>
+          <span class="section-badge">${pct}% completado</span>
+        </div>
+
+        <div class="smart-grid" style="margin-top:0;">
+          <div><strong>S · Específico:</strong> ${escapeHtml(prj.smart.s || '—')}</div>
+          <div><strong>M · Medible:</strong> ${escapeHtml(prj.smart.m || '—')}</div>
+          <div style="grid-column:1 / -1;"><strong>A & R:</strong> ${escapeHtml(prj.smart.a || '—')} · ${escapeHtml(prj.smart.r || '—')}</div>
+        </div>
+
+        <section style="margin-top:14px;padding:12px;border:1px solid var(--border-subtle);border-radius:14px;background:var(--bg-surface);">
+          <strong style="font-size:0.84rem;">Conectado en Cota</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            ${prj.area ? `<span class="meta-pill">${escapeHtml(CotaCore.areas.find(area => area.id === prj.area)?.label || prj.area)}</span>` : ''}
+            ${CotaCore.normalizeTags(prj.tags).map(tag => `<span class="meta-pill">#${escapeHtml(tag)}</span>`).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:0.8rem;">
+            <div><strong>Notas (${relatedNotes.length})</strong><br>${relatedNotes.map(note => `<a href="./apps/notas/?note=${encodeURIComponent(note.id)}">${escapeHtml(note.title)}</a>`).join('<br>') || '<span style="color:var(--text-muted);">Sin notas vinculadas</span>'}</div>
+            <div><strong>Estudios (${relatedStudies.length})</strong><br>${relatedStudies.map(study => `<a href="./apps/fichas-estudio/?study=${encodeURIComponent(study.id)}">${escapeHtml(study.title || study.passage)}</a>`).join('<br>') || '<span style="color:var(--text-muted);">Sin estudios vinculados</span>'}</div>
+            <div><strong>Movimientos (${relatedTransactions.length})</strong><br>${relatedTransactions.length ? `${relatedTransactions.length} registro(s) · ${money(relatedTransactions.filter(tx => tx.type === 'expense').reduce((sum, tx) => sum + Number(tx.amount || 0), 0))} en gastos` : '<span style="color:var(--text-muted);">Sin movimientos vinculados</span>'}</div>
+            <div><strong>Compromisos (${relatedCommitments.length})</strong><br>${relatedCommitments.length ? `${money(relatedCommitments.filter(item => !item.paid).reduce((sum, item) => sum + Math.max(0, Number(item.amount || 0) - Number(item.paidAmount || 0)), 0))} pendiente` : '<span style="color:var(--text-muted);">Sin compromisos vinculados</span>'}</div>
+          </div>
+        </section>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">Objetivos Clave (Key Results)</div>
+          ${(prj.krs || []).length
+            ? prj.krs.map(kr => {
+                const krPct = Math.min(100, Math.round((kr.current / Math.max(1, kr.target)) * 100));
+                return `
+                  <div class="kr-row">
+                    <div style="flex:1;">
+                      <div>${escapeHtml(kr.label)}</div>
+                      <div class="progress-track" style="height:5px;margin-top:5px;">
+                        <div class="progress-fill" style="width:${krPct}%"></div>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="meta-pill">${kr.current}/${kr.target}</span>
+                      <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="stepKR('${prj.id}', '${kr.id}'); openProjectDetail('${prj.id}');">+1</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : `<div style="color:var(--text-muted);font-size:0.82rem;">Sin KRs definidos.</div>`
+          }
+        </div>
+
+        <div style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);">Todos los Hitos y Tareas Clave (${prj.keyTasks.length})</span>
+          </div>
+
+          ${(prj.keyTasks || []).map(kt => `
+            <div class="key-task-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;flex:1;min-width:0;">
+                  <input type="checkbox" ${kt.done ? 'checked' : ''} onchange="toggleProjectKeyTask('${prj.id}', '${kt.id}')" />
+                  <span style="${kt.done ? 'text-decoration:line-through;color:var(--text-muted);' : 'font-weight:500;'}">${escapeHtml(kt.title)}</span>
+                </label>
+                <span class="meta-pill">${kt.duration || 30}m</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <select style="width:auto;padding:4px 8px;font-size:0.75rem;border-radius:999px;" onchange="setKeyTaskWeek('${prj.id}', '${kt.id}', this.value)">
+                  <option value="esta" ${(kt.week || 'esta') === 'esta' ? 'selected' : ''}>Esta semana</option>
+                  <option value="proxima" ${kt.week === 'proxima' ? 'selected' : ''}>Próxima semana</option>
+                  <option value="sin_fecha" ${kt.week === 'sin_fecha' ? 'selected' : ''}>Sin fecha semanal</option>
+                </select>
+                ${!kt.done ? `
+                  <div style="display:flex;gap:5px;">
+                    <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="sendKeyTaskToDay('${prj.id}', '${kt.id}', 'hoy')">Enviar a Hoy</button>
+                    <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="sendKeyTaskToDay('${prj.id}', '${kt.id}', 'manana')">A Mañana</button>
+                  </div>
+                ` : `<span class="meta-pill project">✓ Hito cumplido</span>`}
+              </div>
+            </div>
+          `).join('')}
+
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <input type="text" id="newKeyTaskInput" placeholder="Nuevo hito o tarea clave..." style="flex:1;border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--text-primary);border-radius:12px;padding:9px 12px;font-size:0.86rem;" />
+            <button type="button" class="btn-primary" style="padding:9px 14px;font-size:0.82rem;" onclick="addKeyTaskToProject('${prj.id}')">+ Hito</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('projectDetailModal').classList.add('open');
+    }
+
+    function toggleProjectKeyTask(projectId, keyTaskId) {
+      const prj = state.projects.find(p => p.id === projectId);
+      const kt = prj?.keyTasks.find(k => k.id === keyTaskId);
+      if (!kt) return;
+      kt.done = !kt.done;
+      if (kt.done) kt.completedDate = localDateIso();
+      else delete kt.completedDate;
+      if (kt.done) playChime();
+      const linkedTask = state.tasks.find(t => t.keyTaskId === kt.id);
+      if (linkedTask) {
+        linkedTask.done = kt.done;
+        if (kt.done) linkedTask.completedDate = localDateIso();
+        else delete linkedTask.completedDate;
+      }
+      saveState();
+      openProjectDetail(projectId);
+      render();
+    }
+
+    function setKeyTaskWeek(projectId, keyTaskId, weekVal) {
+      const prj = state.projects.find(p => p.id === projectId);
+      const kt = prj?.keyTasks.find(k => k.id === keyTaskId);
+      if (!kt) return;
+      kt.week = weekVal;
+      saveState();
+      render();
+      showToast('Semana del hito actualizada');
+    }
+
+    function addKeyTaskToProject(projectId) {
+      const inp = document.getElementById('newKeyTaskInput');
+      const title = inp?.value.trim();
+      if (!title) return;
+      const prj = state.projects.find(p => p.id === projectId);
+      if (!prj) return;
+      prj.keyTasks.push({
+        id: 'kt-' + Date.now(),
+        title,
+        duration: 30,
+        energy: 'foco',
+        week: 'esta',
+        done: false
+      });
+      saveState();
+      openProjectDetail(projectId);
+      render();
+      showToast('Hito añadido al proyecto');
+    }
+
+    function renderAnnualSubtab() {
+      const addPillarButton = `
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+          <button class="btn-primary" onclick="openPillarModal()">+ Pilar anual</button>
+        </div>`;
+      if (!state.pillars.length) {
+        return `${addPillarButton}<div class="empty-state">No hay pilares guardados. Crea uno para dar dirección a tus proyectos anuales.</div>`;
+      }
+      return addPillarButton + state.pillars.map(p => {
+        const linkedProjects = state.projects.filter(pr => pr.pillarId === p.id);
+        return `
+          <div class="project-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <h3 class="project-title">${escapeHtml(p.name)}</h3>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button class="chip-btn" style="padding:5px 10px;" onclick="openPillarModal('${p.id}')">Editar</button>
+                <button class="chip-btn" style="padding:5px 10px;color:var(--accent-primary);" onclick="deletePillar('${p.id}')">Eliminar</button>
+              </div>
+            </div>
+            <p style="color:var(--text-secondary);font-size:0.88rem;margin:4px 0 10px;">${escapeHtml(p.focus)}</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${linkedProjects.length
+                ? linkedProjects.map(lp => `<span class="meta-pill project" style="cursor:pointer;" onclick="openProjectDetail('${lp.id}')">❖ ${escapeHtml(lp.name)} →</span>`).join('')
+                : `<span class="meta-pill">Sin proyectos vinculados aún</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMonthlySubtab() {
+      const currentMonthProjects = state.projects;
+      return `
+        <div class="project-card">
+          <div class="hero-eyebrow">Foco del mes</div>
+          <h3 class="project-title">Diciembre 2026</h3>
+          <p style="color:var(--text-secondary);font-size:0.88rem;margin:6px 0 12px;">
+            Toca un proyecto para abrir todos sus hitos y tareas clave:
+          </p>
+          ${currentMonthProjects.length ? currentMonthProjects.map(p => `
+            <div class="key-task-item" style="cursor:pointer;" onclick="openProjectDetail('${p.id}')">
+              <strong>${escapeHtml(p.name)} · <span style="font-weight:400;color:var(--text-secondary);">${escapeHtml(p.month)}</span></strong>
+              <span class="meta-pill">${p.keyTasks.filter(k=>k.done).length}/${p.keyTasks.length} hitos →</span>
+            </div>
+          `).join('') : `<div class="empty-state">Aún no hay proyectos para mostrar.</div>`}
+        </div>
+      `;
+    }
+
+    function stepKR(projectId, krId) {
+      const prj = state.projects.find(p => p.id === projectId);
+      const kr = prj?.krs.find(k => k.id === krId);
+      if (!kr) return;
+      kr.current = kr.current >= kr.target ? 0 : kr.current + 1;
+      saveState();
+      render();
+    }
+
+    function sendKeyTaskToDay(projectId, keyTaskId, targetDay) {
+      const prj = state.projects.find(p => p.id === projectId);
+      const kt = prj?.keyTasks.find(k => k.id === keyTaskId);
+      if (!prj || !kt) return;
+
+      const exists = state.tasks.find(t => t.keyTaskId === kt.id && !t.done);
+      if (exists) {
+        exists.day = targetDay;
+        exists.planDate = planDateForDay(targetDay);
+        showToast(`Movida a ${targetDay === 'hoy' ? 'Hoy' : 'Mañana'}`);
+      } else {
+        state.tasks.unshift({
+          id: 't-' + Date.now(),
+          title: kt.title,
+          day: targetDay,
+          planDate: planDateForDay(targetDay),
+          slot: 'manana',
+          duration: kt.duration || 30,
+          energy: kt.energy || 'foco',
+          alarm: '',
+          isTop3: false,
+          done: false,
+          postponed: 0,
+          projectId: prj.id,
+          keyTaskId: kt.id,
+          notes: `Vinculada al proyecto: ${prj.name}`,
+          substeps: [],
+          microstep: ''
+        });
+        showToast(`Enviada a ${targetDay === 'hoy' ? 'Hoy' : 'Mañana'}`);
+      }
+      saveState();
+      render();
+    }
+
+    function renderBitacoraView() {
+      const doneTasks = state.tasks.filter(t => t.done);
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Bóveda de logros y cierres</div>
+          <h1 class="hero-title">Bitácora</h1>
+          <p class="hero-subtitle">Lo que sí avanzó, tus cierres diarios y la memoria de tus jornadas.</p>
+        </section>
+
+        <div class="capacity-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-weight:600;">Completadas registradas</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Cierres guardados: ${state.logs.length}</div>
+          </div>
+          <span class="section-badge">${doneTasks.length} tareas hechas</span>
+        </div>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">🌙</span>
+              <h2 class="section-title">Cierres diarios</h2>
+            </div>
+            <button class="chip-btn" onclick="openShutdown()">Hacer cierre hoy</button>
+          </div>
+          ${state.logs.length ? state.logs.map(l => `
+            <div class="project-card">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <strong>${escapeHtml(l.date)}</strong>
+                <span class="meta-pill">${l.completedCount} hechas · ${l.movedCount || 0} movidas</span>
+              </div>
+              <p style="margin:0;color:var(--text-secondary);font-size:0.88rem;">${escapeHtml(l.note || 'Sin nota adicional.')}</p>
+            </div>
+          `).join('') : `<div class="empty-state">Todavía no hay cierres guardados.</div>`}
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">✓</span>
+              <h2 class="section-title">Bóveda de logros</h2>
+            </div>
+            <span class="section-badge">${doneTasks.length}</span>
+          </div>
+          ${doneTasks.length
+            ? doneTasks.map(t => `
+              <div class="key-task-item">
+                <span>✓ ${escapeHtml(t.title)}</span>
+                <span class="meta-pill">${t.duration}m</span>
+              </div>
+            `).join('')
+            : `<div class="empty-state">Marca tareas como hechas para verlas aquí.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function toggleSmartInfo(id, btn) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      const isOpen = box.classList.contains('open');
+      box.classList.toggle('open', !isOpen);
+      btn.classList.toggle('active', !isOpen);
+    }
+
+    function openTaskDetail(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const body = document.getElementById('taskModalBody');
+      body.innerHTML = `
+        <div class="field">
+          <label>Título</label>
+          <input type="text" id="editTaskTitle" value="${escapeAttr(task.title)}" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field">
+            <label>Duración (min)</label>
+            <input type="number" id="editTaskDur" value="${task.duration}" min="5" step="5" />
+          </div>
+          <div class="field">
+            <label for="editTaskDueDate">Fecha límite</label>
+            <input type="date" id="editTaskDueDate" value="${escapeAttr(task.dueDate || '')}" />
+          </div>
+          <div class="field">
+            <label>Aviso (HH:MM)</label>
+            <input type="time" id="editTaskAlarm" value="${task.alarm || ''}" />
+          </div>
+          <div class="field">
+            <label>Energía</label>
+            <select id="editTaskEnergy">
+              <option value="foco" ${task.energy==='foco'?'selected':''}>Foco profundo</option>
+              <option value="rapido" ${task.energy==='rapido'?'selected':''}>Rápido</option>
+              <option value="gestion" ${task.energy==='gestion'?'selected':''}>Gestión</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="editTaskRecurrence">Repetición</label>
+          <select id="editTaskRecurrence">
+            <option value="" ${!task.recurrence ? 'selected' : ''}>No repetir</option>
+            <option value="daily" ${task.recurrence === 'daily' ? 'selected' : ''}>Cada día</option>
+            <option value="weekly" ${task.recurrence === 'weekly' ? 'selected' : ''}>Cada semana</option>
+          </select>
+          <div style="font-size:0.76rem;color:var(--text-muted);margin-top:5px;">Al completar la tarea se creará su siguiente ocurrencia automáticamente.</div>
+        </div>
+        <div class="field">
+          <label>Notas rápidas</label>
+          <textarea id="editTaskNotes">${escapeHtml(task.notes || '')}</textarea>
+        </div>
+        <div class="field">
+          <label>Sub-pasos</label>
+          <div id="substepList">
+            ${(task.substeps || []).map(s => `
+              <div class="key-task-item">
+                <label style="margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubstep('${task.id}', '${s.id}')" />
+                  <span style="${s.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${escapeHtml(s.text)}</span>
+                </label>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <input type="text" id="newSubstepInput" placeholder="Añadir sub-paso..." />
+            <button type="button" class="btn-secondary" onclick="addSubstep('${task.id}')">+ Paso</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;">
+          <button type="button" class="btn-secondary" style="color:var(--accent-primary);" onclick="deleteTask('${task.id}')">Eliminar</button>
+          <button type="button" class="btn-primary" onclick="saveTaskDetail('${task.id}')">Guardar cambios</button>
+        </div>
+      `;
+      document.getElementById('taskModal').classList.add('open');
+    }
+
+    function saveTaskDetail(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.title = document.getElementById('editTaskTitle').value.trim() || task.title;
+      task.duration = Math.max(5, parseInt(document.getElementById('editTaskDur').value, 10) || 25);
+      const dueDate = document.getElementById('editTaskDueDate').value;
+      if (dueDate) task.dueDate = dueDate;
+      else delete task.dueDate;
+      const recurrence = document.getElementById('editTaskRecurrence').value;
+      if (recurrence) task.recurrence = recurrence;
+      else delete task.recurrence;
+      task.alarm = document.getElementById('editTaskAlarm').value;
+      task.energy = document.getElementById('editTaskEnergy').value;
+      task.notes = document.getElementById('editTaskNotes').value;
+      saveState();
+      closeModal('taskModal');
+      render();
+      showToast('Tarea actualizada');
+    }
+
+    function addSubstep(taskId) {
+      const inp = document.getElementById('newSubstepInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      const task = state.tasks.find(t => t.id === taskId);
+      task.substeps = task.substeps || [];
+      task.substeps.push({ id: 's-' + Date.now(), text: val, done: false });
+      saveState();
+      openTaskDetail(taskId);
+      render();
+    }
+
+    function toggleSubstep(taskId, subId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      const sub = task?.substeps?.find(s => s.id === subId);
+      if (!sub) return;
+      sub.done = !sub.done;
+      saveState();
+      openTaskDetail(taskId);
+      render();
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      closeModal('taskModal');
+      render();
+      showToast('Tarea eliminada');
+    }
+
+    function openCompass() {
+      document.getElementById('compassModal').classList.add('open');
+      computeCompass();
+    }
+
+    function computeCompass() {
+      const maxMin = parseInt(document.querySelector('#compassTimeGroup .chip-btn.active')?.dataset.min || '999', 10);
+      const energy = document.querySelector('#compassEnergyGroup .chip-btn.active')?.dataset.energy || 'any';
+      const candidates = state.tasks.filter(t =>
+        !t.done &&
+        (t.day === 'hoy' || state.activeTab === 'pendientes') &&
+        t.duration <= maxMin &&
+        (energy === 'any' || t.energy === energy)
+      );
+
+      const container = document.getElementById('compassResults');
+      if (!candidates.length) {
+        container.innerHTML = `<div class="empty-state">No hay tareas exactas con ese filtro. Prueba ampliando el tiempo o la energía.</div>`;
+        return;
+      }
+
+      container.innerHTML = candidates.slice(0, 3).map(t => `
+        <div class="task-card" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:600;">${escapeHtml(t.title)}</div>
+              <div class="task-meta">
+                <span class="meta-pill">${energyLabel(t.energy)}</span>
+                <span class="meta-pill">${t.duration}m</span>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="closeModal('compassModal'); startFocusMode('${t.id}');">Enfocar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openShutdown() {
+      const openToday = state.tasks.filter(t => t.day === 'hoy' && !t.done);
+      const doneToday = state.tasks.filter(t => t.day === 'hoy' && t.done);
+      const body = document.getElementById('shutdownBody');
+
+      body.innerHTML = `
+        <div style="margin-bottom:14px;">
+          <div style="font-weight:600;margin-bottom:6px;">1. Lo que avanzó hoy (${doneToday.length})</div>
+          ${doneToday.length
+            ? doneToday.map(d => `<div class="meta-pill project" style="margin:3px 4px 3px 0;">✓ ${escapeHtml(d.title)}</div>`).join('')
+            : `<div style="color:var(--text-muted);font-size:0.85rem;">Aún no marcas tareas completadas hoy.</div>`
+          }
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-weight:600;margin-bottom:6px;">2. Pendientes abiertos (${openToday.length})</div>
+          ${openToday.length
+            ? openToday.map(o => `
+              <div class="key-task-item">
+                <span>${escapeHtml(o.title)}</span>
+                <button class="chip-btn" onclick="moveTaskToTomorrow('${o.id}'); openShutdown();">A mañana</button>
+              </div>
+            `).join('')
+            : `<div style="color:var(--accent-secondary);font-size:0.85rem;">¡Todo despejado por hoy!</div>`
+          }
+        </div>
+        <div class="field">
+          <label>3. Nota breve de cierre o gratitud</label>
+          <textarea id="shutdownNote" placeholder="¿Qué funcionó bien hoy? ¿Qué sueltas hasta mañana?"></textarea>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;" onclick="completeShutdown()">Cerrar jornada y guardar en Bitácora</button>
+      `;
+      document.getElementById('shutdownModal').classList.add('open');
+    }
+
+    function completeShutdown() {
+      const note = document.getElementById('shutdownNote')?.value.trim() || '';
+      const doneCount = state.tasks.filter(t => t.day === 'hoy' && t.done).length;
+      const openToday = state.tasks.filter(t => t.day === 'hoy' && !t.done);
+      openToday.forEach(t => {
+        t.day = 'manana';
+        t.planDate = planDateForDay('manana');
+        t.isTop3 = false;
+        t.postponed = (t.postponed || 0) + 1;
+      });
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        date: new Date().toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' }),
+        completedCount: doneCount,
+        movedCount: openToday.length,
+        note
+      });
+      saveState();
+      closeModal('shutdownModal');
+      render();
+      showToast('Cierre diario guardado');
+    }
+
+    function openProjectModal() {
+      document.getElementById('projectForm').reset();
+      const sel = document.getElementById('projPillar');
+      sel.innerHTML = `<option value="">Sin pilar (opcional)</option>${state.pillars.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}`;
+      const today = localDateIso();
+      document.getElementById('projMonthPicker').value = today.slice(0, 7);
+      document.getElementById('projDatePicker').value = today;
+      document.querySelectorAll('#projectModal .info-popover').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('#projectModal .info-trigger').forEach(el => el.classList.remove('active'));
+      document.getElementById('projectModal').classList.add('open');
+    }
+
+    function openPillarModal(pillarId) {
+      const pillar = pillarId ? state.pillars.find(item => item.id === pillarId) : null;
+      document.getElementById('pillarForm').reset();
+      document.getElementById('pillarId').value = pillar ? pillar.id : '';
+      document.getElementById('pillarName').value = pillar ? pillar.name : '';
+      document.getElementById('pillarFocus').value = pillar ? pillar.focus : '';
+      document.getElementById('pillarModalTitle').textContent = pillar ? 'Editar pilar anual' : 'Nuevo pilar anual';
+      document.getElementById('pillarSubmit').textContent = pillar ? 'Guardar cambios' : 'Crear pilar';
+      document.getElementById('pillarModal').classList.add('open');
+    }
+
+    function deletePillar(pillarId) {
+      const pillar = state.pillars.find(item => item.id === pillarId);
+      if (!pillar) return;
+      const linkedProjects = state.projects.filter(project => project.pillarId === pillarId);
+      const impact = linkedProjects.length
+        ? ` ${linkedProjects.length} proyecto(s) quedarán sin pilar; no se eliminarán.`
+        : '';
+      if (!confirm(`¿Eliminar el pilar "${pillar.name}"?${impact}`)) return;
+
+      state.projects.forEach(project => {
+        if (project.pillarId === pillarId) project.pillarId = '';
+      });
+      state.pillars = state.pillars.filter(item => item.id !== pillarId);
+      saveState();
+      render();
+      showToast('Pilar eliminado');
+    }
+
+    function startFocusMode(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const prj = task.projectId ? state.projects.find(p => p.id === task.projectId) : null;
+      focusState = {
+        taskId: task.id,
+        remainingSec: (task.duration || 25) * 60,
+        running: true
+      };
+      document.getElementById('focusTaskTitle').textContent = task.title;
+      document.getElementById('focusProjectTag').textContent = prj ? `❖ ${prj.name}` : `Foco · ${task.duration} min`;
+      document.getElementById('focusToggleBtn').textContent = 'Pausar';
+      document.getElementById('focusOverlay').classList.add('open');
+      updateFocusClock();
+      clearInterval(focusInterval);
+      focusInterval = setInterval(() => {
+        if (!focusState.running) return;
+        focusState.remainingSec--;
+        updateFocusClock();
+        if (focusState.remainingSec <= 0) {
+          clearInterval(focusInterval);
+          playChime();
+          showToast('¡Bloque de enfoque completado!');
+          exitFocusMode();
+        }
+      }, 1000);
+    }
+
+    function updateFocusClock() {
+      const m = Math.floor(Math.max(0, focusState.remainingSec) / 60);
+      const s = Math.max(0, focusState.remainingSec) % 60;
+      document.getElementById('focusClock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toggleFocusTimer() {
+      focusState.running = !focusState.running;
+      document.getElementById('focusToggleBtn').textContent = focusState.running ? 'Pausar' : 'Continuar';
+    }
+
+    function addFocusMinutes(min) {
+      focusState.remainingSec += min * 60;
+      updateFocusClock();
+    }
+
+    function completeFocusedTask() {
+      if (focusState.taskId) {
+        const t = state.tasks.find(x => x.id === focusState.taskId);
+        if (t && !t.done) toggleTaskDone(t.id);
+      }
+      exitFocusMode();
+    }
+
+    function exitFocusMode() {
+      focusState.running = false;
+      clearInterval(focusInterval);
+      document.getElementById('focusOverlay').classList.remove('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function checkAlarms() {
+      const now = new Date();
+      const currentDate = localDateIso(now);
+      if (currentDate !== lastScheduleDate) {
+        lastScheduleDate = currentDate;
+        if (normalizeTaskDates()) saveState();
+        render();
+      }
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.tasks.forEach(t => {
+        if (!t.done && t.day === 'hoy' && t.alarm === hhmm) {
+          const key = `${now.toDateString()}-${t.id}-${hhmm}`;
+          if (!state.firedAlarms.includes(key)) {
+            state.firedAlarms.push(key);
+            saveState();
+            playChime();
+            showToast(`🔔 ${t.title}`);
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification('Cota · Recordatorio', { body: t.title });
+            }
+          }
+        }
+      });
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+      const container = document.getElementById('viewContainer');
+      if (state.activeTab === 'hoy') container.innerHTML = renderDayView('hoy');
+      else if (state.activeTab === 'manana') container.innerHTML = renderDayView('manana');
+      else if (state.activeTab === 'pendientes') container.innerHTML = renderPendingView();
+      else if (state.activeTab === 'horizonte') container.innerHTML = renderHorizonView();
+      else container.innerHTML = renderBitacoraView();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // Event bindings
+    document.getElementById('dataBtn').addEventListener('click', openDataModal);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('notifyBtn').addEventListener('click', requestNotifications);
+    document.getElementById('closeDayBtn').addEventListener('click', openShutdown);
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('pillarForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const pillarId = document.getElementById('pillarId').value;
+      const name = document.getElementById('pillarName').value.trim();
+      if (!name) return;
+      const focus = document.getElementById('pillarFocus').value.trim();
+      const pillar = pillarId ? state.pillars.find(item => item.id === pillarId) : null;
+
+      if (pillar) {
+        pillar.name = name;
+        pillar.focus = focus;
+      } else {
+        state.pillars.unshift({
+          id: 'pil-' + Date.now(),
+          name,
+          focus
+        });
+      }
+
+      saveState();
+      closeModal('pillarModal');
+      state.horizonSubtab = 'anual';
+      state.activeTab = 'horizonte';
+      render();
+      showToast(pillar ? 'Pilar actualizado' : 'Pilar creado');
+    });
+
+    document.getElementById('projTemplate').addEventListener('change', event => {
+      const template = CotaCore.getProjectTemplate(event.target.value);
+      if (template.id === 'general') return;
+      document.getElementById('projArea').value = template.area;
+      document.getElementById('projTags').value = template.tags.join(', ');
+      document.getElementById('projKeyTasks').value = template.tasks.join('\n');
+    });
+
+    document.getElementById('compassTimeGroup').addEventListener('click', e => {
+      const b = e.target.closest('.chip-btn');
+      if (!b) return;
+      document.querySelectorAll('#compassTimeGroup .chip-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      computeCompass();
+    });
+
+    document.getElementById('compassEnergyGroup').addEventListener('click', e => {
+      const b = e.target.closest('.chip-btn');
+      if (!b) return;
+      document.querySelectorAll('#compassEnergyGroup .chip-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      computeCompass();
+    });
+
+    document.getElementById('projectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const krs = document.getElementById('projKRs').value.split('\n')
+        .map(line => line.trim()).filter(Boolean)
+        .map((line, idx) => {
+          const [label, targetStr] = line.split('|');
+          return {
+            id: 'kr-' + Date.now() + '-' + idx,
+            label: (label || 'Resultado clave').trim(),
+            current: 0,
+            target: Math.max(1, parseInt(targetStr, 10) || 3)
+          };
+        });
+
+      const keyTasks = document.getElementById('projKeyTasks').value.split('\n')
+        .map(line => line.trim()).filter(Boolean)
+        .map((title, idx) => ({
+          id: 'kt-' + Date.now() + '-' + idx,
+          title,
+          duration: 30,
+          energy: 'foco',
+          week: 'esta',
+          done: false
+        }));
+
+      const monthIso = document.getElementById('projMonthPicker').value || '2026-12';
+      const dateIso = document.getElementById('projDatePicker').value || '';
+
+      const projectTags = CotaCore.normalizeTags(document.getElementById('projTags').value);
+      const project = {
+        id: 'prj-' + Date.now(),
+        name: document.getElementById('projName').value.trim(),
+        pillarId: document.getElementById('projPillar').value,
+        templateId: document.getElementById('projTemplate').value || 'general',
+        area: document.getElementById('projArea').value,
+        tags: projectTags,
+        monthIso,
+        month: formatMonthIso(monthIso),
+        smart: {
+          s: document.getElementById('projS').value.trim(),
+          m: document.getElementById('projM').value.trim(),
+          a: document.getElementById('projAR').value.trim(),
+          r: 'Conectado a pilar anual',
+          tIso: dateIso,
+          t: formatDateIso(dateIso)
+        },
+        krs,
+        keyTasks
+      };
+      state.projects.unshift(project);
+      CotaCore.rememberTags(projectTags);
+
+      saveState();
+      e.target.reset();
+      document.getElementById('projMonthPicker').value = '2026-12';
+      document.getElementById('projDatePicker').value = '2026-12-20';
+      closeModal('projectModal');
+      state.horizonSubtab = 'proyectos';
+      render();
+      showToast('Proyecto SMART creado');
+    });
+
+    applyTheme();
+    updateNotifyButton();
+    render();
+    const linkedProjectId = new URLSearchParams(location.search).get('project');
+    if (linkedProjectId && state.projects.some(project => project.id === linkedProjectId)) {
+      state.activeTab = 'horizonte';
+      state.horizonSubtab = 'proyectos';
+      saveState();
+      render();
+      openProjectDetail(linkedProjectId);
+    }
+    setInterval(checkAlarms, 20000);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .catch(error => console.error('No se pudo registrar el service worker de Cota:', error));
+      });
+    }
+  </script>
+</body>
+</html>

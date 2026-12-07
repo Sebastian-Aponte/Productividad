@@ -1,7 +1,14 @@
-const CACHE_NAME = 'cota-shell-v1';
+const CACHE_NAME = 'cota-shell-v5';
 const APP_SHELL = [
   new URL('./', self.location).href,
   new URL('./index.html', self.location).href,
+  new URL('./apps/productividad/', self.location).href,
+  new URL('./apps/finanzas/', self.location).href,
+  new URL('./apps/notas/', self.location).href,
+  new URL('./apps/fichas-estudio/', self.location).href,
+  new URL('./apps/raiz/', self.location).href,
+  new URL('./apps/selah/', self.location).href,
+  new URL('./shared/cota-core.js', self.location).href,
   new URL('./manifest.webmanifest', self.location).href,
   new URL('./favicon.svg', self.location).href
 ];

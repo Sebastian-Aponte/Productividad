@@ -1,0 +1,19 @@
+{
+  "name": "Raíz · Estudio bíblico",
+  "short_name": "Raíz",
+  "description": "Lee la Biblia en contexto y profundiza en tu estudio.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffdf8",
+  "theme_color": "#3b5941",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

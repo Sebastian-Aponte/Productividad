@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <base href="../../" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#F7F3EB" />
+  <meta name="description" content="Estudio bíblico estructurado, contextual y conectado con tus notas en Cota." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Cota — Estudio bíblico</title>
+  <style>
+    :root{--paper:#f7f3eb;--surface:#fffdf8;--ink:#25231f;--muted:#716d65;--line:#e7e0d4;--accent:#4a634d;--soft:#e5ece2;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}a{color:inherit}
+    .shell{width:min(1020px,calc(100% - 32px));margin:auto;padding:20px 0 42px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+    .brand{font:700 1.2rem Georgia,serif;text-decoration:none}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .button,.chip{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:9px 13px;color:var(--ink);font:inherit;font-size:.84rem;text-decoration:none;cursor:pointer}
+    .button.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:650}.button.danger{color:#a6422e}
+    .hero{margin:32px 0 24px}.eyebrow{color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+    h1{font:500 clamp(2.2rem,6vw,3.8rem)/1.05 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+    .hero p{max-width:760px;color:var(--muted);line-height:1.65;margin:0}
+    .callout{margin:18px 0;padding:13px 15px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 12px 12px 0;color:#435343;font-size:.86rem;line-height:1.55}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 12px}
+    textarea{min-height:110px;resize:vertical;line-height:1.55}
+    .capture{display:flex;gap:9px;margin:22px 0}.views{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+    .chip.active{background:var(--ink);border-color:var(--ink);color:white}
+    .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;margin:18px 0}
+    .results-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;color:var(--muted);font-size:.83rem}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+    .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .card h2{font:600 1.18rem Georgia,serif;margin:0 0 7px}.card p{color:var(--muted);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 12px}
+    .meta,.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{border-radius:999px;background:var(--soft);color:#435343;padding:4px 8px;font-size:.72rem}.muted{color:var(--muted);font-size:.8rem}
+    .modal{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:16px;background:#1f1b1880;z-index:5}.modal.open{display:flex}
+    .sheet{width:min(850px,100%);max-height:92vh;overflow:auto;background:var(--paper);border-radius:20px;padding:20px}
+    .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sheet-head h2{font:600 1.35rem Georgia,serif;margin:0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:11px}.field label{display:block;color:var(--muted);font-size:.78rem;margin-bottom:5px}.field.full{grid-column:1/-1}
+    .form-actions{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+    .empty{padding:36px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px}
+    footer{margin-top:24px;color:var(--muted);font-size:.77rem;line-height:1.5}
+    @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.capture{flex-direction:column}.shell{width:calc(100% - 24px)}}
+    @media(max-width:460px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .button{padding:8px 10px}.hero{margin-top:22px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./index.html">Cota · Fichas anteriores</a>
+      <div class="actions">
+        <a class="button primary" href="./apps/raiz/">Abrir Raíz</a>
+        <button class="button" type="button" onclick="exportWorkspace()">Respaldar</button>
+        <a class="button" href="./apps/notas/">Notas</a>
+        <a class="button" href="./index.html" aria-label="Volver a las aplicaciones">Apps</a>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Leer con atención · interpretar en contexto · responder con fidelidad</div>
+        <h1>Fichas de estudio anteriores.</h1>
+        <p>Este cuaderno se conserva para consultar y editar tus estudios existentes. Raíz es ahora el espacio principal para leer la Biblia y comenzar nuevas investigaciones.</p>
+        <div class="callout">Tus fichas se mantienen en el almacenamiento local compartido de Cota. Usa Raíz para nuevos estudios; puedes volver aquí desde el diario de Raíz cuando necesites una ficha antigua.</div>
+      </section>
+      <div class="capture">
+        <input id="quickPassage" type="text" placeholder="Captura un pasaje para estudiar · ej. Marcos 4:35–41" aria-label="Pasaje para estudiar" />
+        <button class="button primary" type="button" onclick="quickStudy()">Iniciar estudio</button>
+        <button class="button" type="button" onclick="openStudy()">+ Estudio completo</button>
+      </div>
+      <div class="views" id="smartViews" aria-label="Vistas inteligentes"></div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Buscar pasaje, título o conclusión" aria-label="Buscar estudios" />
+        <select id="bookFilter" aria-label="Filtrar por libro"></select>
+        <select id="tagFilter" aria-label="Filtrar por etiqueta"></select>
+      </div>
+      <div class="results-head"><span id="resultsLabel"></span><button class="button" type="button" onclick="openStudy()">+ Crear</button></div>
+      <section class="cards" id="studiesList" aria-live="polite"></section>
+    </main>
+    <footer>El contenido se guarda localmente junto con tus notas. Haz respaldos periódicos; la exportación incluye ambas colecciones compartidas.</footer>
+  </div>
+
+  <div class="modal" id="studyModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="modalTitle">Nuevo estudio</h2><button class="button" type="button" onclick="closeStudy()">Cerrar</button></div>
+      <form id="studyForm">
+        <input id="studyId" type="hidden" />
+        <div class="form-grid">
+          <div class="field"><label for="studyTemplate">Plantilla de estudio</label><select id="studyTemplate"></select></div>
+          <div class="field"><label for="studyStatus">Estado</label><select id="studyStatus"><option value="active">En curso</option><option value="completed">Concluido</option><option value="paused">En pausa</option></select></div>
+          <div class="field full"><label for="studyTitle">Título del estudio</label><input id="studyTitle" required maxlength="160" placeholder="Ej. El llamado de Samuel" /></div>
+          <div class="field"><label for="studyBook">Libro bíblico</label><input id="studyBook" required placeholder="Ej. 1 Samuel" /></div>
+          <div class="field"><label for="studyPassage">Pasaje / delimitación</label><input id="studyPassage" required placeholder="Ej. 1 Samuel 3:1–21" /></div>
+          <div class="field"><label for="studyTranslation">Traducción(es) consultadas</label><input id="studyTranslation" placeholder="Ej. RVR60, NVI (abreviaturas)" /></div>
+          <div class="field"><label for="studyMethod">Enfoque o método</label><select id="studyMethod"><option value="inductive">Inductivo / exegético</option><option value="historical">Histórico-gramatical</option><option value="literary">Literario / canónico</option><option value="thematic">Temático</option><option value="lectio">Lectio divina / devocional</option><option value="other">Otro / propio</option></select></div>
+          <div class="field full"><label for="studyContext">Contexto histórico y social</label><textarea id="studyContext" placeholder="Autoría/fecha cuando se pueda sostener, audiencia, situación y datos respaldados por fuentes."></textarea></div>
+          <div class="field full"><label for="studyLiteraryContext">Contexto literario y ubicación en el libro</label><textarea id="studyLiteraryContext" placeholder="Género, estructura, pasaje anterior y posterior, lugar en el argumento del libro."></textarea></div>
+          <div class="field full"><label for="studyObservations">Observación del texto</label><textarea id="studyObservations" placeholder="¿Qué se repite? ¿Quién actúa y habla? ¿Qué conectores, contrastes, tiempos o cambios aparecen?"></textarea></div>
+          <div class="field full"><label for="studyStructure">Estructura y flujo del pasaje</label><textarea id="studyStructure" placeholder="Secciones, movimientos y relación entre las partes."></textarea></div>
+          <div class="field full"><label for="studyWordStudy">Estudio de palabras / gramática</label><textarea id="studyWordStudy" placeholder="Término, forma, función y uso en contexto. Anota herramientas y evita basar la conclusión solo en una raíz o definición aislada."></textarea></div>
+          <div class="field full"><label for="studyInterpretation">Interpretación y alternativas</label><textarea id="studyInterpretation" placeholder="¿Qué habría entendido la audiencia original? ¿Qué lecturas alternativas existen y qué evidencia las apoya?"></textarea></div>
+          <div class="field full"><label for="studyCrossRefs">Referencias cruzadas</label><textarea id="studyCrossRefs" placeholder="Pasajes relacionados y por qué son pertinentes; respeta el contexto de cada uno."></textarea></div>
+          <div class="field full"><label for="studySynthesis">Síntesis teológica</label><textarea id="studySynthesis" placeholder="Conclusión principal, límites de certeza y preguntas aún abiertas."></textarea></div>
+          <div class="field full"><label for="studyApplication">Aplicación y respuesta personal/comunitaria</label><textarea id="studyApplication" placeholder="Aplicación que nace del sentido del pasaje, sin confundirla con la interpretación."></textarea></div>
+          <div class="field full"><label for="studySources">Fuentes y citas</label><textarea id="studySources" placeholder="Autor, título, edición/página o enlace; distingue fuente primaria, comentario, léxico y opinión."></textarea></div>
+          <div class="field"><label for="studyArea">Área de vida</label><select id="studyArea"></select></div>
+          <div class="field"><label for="studyProject">Proyecto relacionado</label><select id="studyProject"></select></div>
+          <div class="field"><label for="studyTags">Etiquetas separadas por coma</label><input id="studyTags" placeholder="ej. evangelios, oración" /></div>
+          <div class="field"><label for="studyNotes">Vincular notas (puedes elegir varias)</label><select id="studyNotes" multiple size="4"></select></div>
+        </div>
+        <div class="form-actions"><button class="button danger" id="deleteStudyBtn" type="button" onclick="deleteCurrentStudy()" hidden>Eliminar</button><button class="button primary" type="submit">Guardar estudio</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./shared/cota-core.js"></script>
+  <script>
+    const VIEWS = [{id:'all',label:'Todos'},{id:'active',label:'En curso'},{id:'paused',label:'En pausa'},{id:'completed',label:'Concluidos'}];
+    const STUDY_FIELDS = ['title','book','passage','translation','method','context','literaryContext','observations','structure','wordStudy','interpretation','crossRefs','synthesis','application','sources','areaId','projectId','status','tags','relatedNoteIds'];
+    const STUDY_INPUT_IDS = { areaId: 'studyArea', projectId: 'studyProject' };
+    let activeView = 'all';
+    const esc = value => String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const selectedIds = select => Array.from(select.selectedOptions).map(option => option.value);
+
+    function setupSelects() {
+      document.getElementById('studyTemplate').innerHTML = CotaCore.studyTemplates.map(item => `<option value="${item.id}">${esc(item.label)}</option>`).join('');
+      const areas = '<option value="">Sin área</option>' + CotaCore.areas.map(area => `<option value="${area.id}">${esc(area.label)}</option>`).join('');
+      document.getElementById('studyArea').innerHTML = areas;
+      document.getElementById('bookFilter').innerHTML = '<option value="all">Todos los libros</option>' + Array.from(new Set(CotaCore.getStudies().map(item => item.book).filter(Boolean))).sort().map(book => `<option value="${esc(book)}">${esc(book)}</option>`).join('');
+      document.getElementById('tagFilter').innerHTML = '<option value="all">Todas las etiquetas</option>' + CotaCore.getTags().map(tag => `<option value="${esc(tag)}">#${esc(tag)}</option>`).join('');
+      document.getElementById('studyProject').innerHTML = '<option value="">Sin proyecto vinculado</option>' + CotaCore.getProjects().map(project => `<option value="${esc(project.id)}">${esc(project.name)}</option>`).join('');
+    }
+
+    function renderViews() {
+      document.getElementById('smartViews').innerHTML = VIEWS.map(view => `<button class="chip ${activeView === view.id ? 'active' : ''}" type="button" onclick="setView('${view.id}')">${view.label}</button>`).join('');
+    }
+    function setView(view) { activeView = view; renderViews(); renderStudies(); }
+
+    function renderStudies() {
+      const search = document.getElementById('searchInput').value.trim().toLocaleLowerCase();
+      const book = document.getElementById('bookFilter').value;
+      const tag = document.getElementById('tagFilter').value;
+      const workspace = CotaCore.loadWorkspace();
+      const notes = new Map(workspace.notes.map(note => [note.id, note]));
+      const projects = new Map(CotaCore.getProjects().map(project => [project.id, project]));
+      const studies = workspace.studies.filter(study => {
+        if (activeView !== 'all' && study.status !== activeView) return false;
+        if (book !== 'all' && study.book !== book) return false;
+        if (tag !== 'all' && !CotaCore.normalizeTags(study.tags).includes(tag)) return false;
+        const searchable = `${study.title || ''} ${study.book || ''} ${study.passage || ''} ${study.interpretation || ''} ${study.synthesis || ''} ${(study.tags || []).join(' ')}`.toLocaleLowerCase();
+        return !search || searchable.includes(search);
+      }).sort((a,b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      document.getElementById('resultsLabel').textContent = `${studies.length} estudio(s)`;
+      document.getElementById('studiesList').innerHTML = studies.length ? studies.map(study => `
+        <article class="card">
+          <div class="card-top"><div><h2>${esc(study.title || study.passage)}</h2><div class="meta"><span class="muted">${esc(study.passage || study.book || '')}</span><span class="muted">${esc(study.status === 'completed' ? 'Concluido' : study.status === 'paused' ? 'En pausa' : 'En curso')}</span></div></div><button class="button" type="button" onclick="editStudy('${esc(study.id)}')">Abrir</button></div>
+          <p>${esc((study.synthesis || study.interpretation || study.observations || 'Estudio iniciado; aún no hay síntesis.').slice(0,300))}</p>
+          <div class="tags">${CotaCore.normalizeTags(study.tags).map(item => `<span class="tag">#${esc(item)}</span>`).join('')}</div>
+          <div class="meta" style="margin-top:10px;">${study.projectId && projects.has(study.projectId) ? `<a class="muted" href="./apps/productividad/?project=${encodeURIComponent(study.projectId)}">Proyecto: ${esc(projects.get(study.projectId).name)}</a>` : '<span class="muted">Sin proyecto vinculado</span>'}
+          ${(study.relatedNoteIds || []).filter(id => notes.has(id)).map(id => `<a class="muted" href="./apps/notas/?note=${encodeURIComponent(id)}">Nota: ${esc(notes.get(id).title)}</a>`).join('')}</div>
+        </article>`).join('') : '<div class="empty" style="grid-column:1/-1;">No hay estudios en esta vista. Inicia uno con un pasaje o crea un estudio completo.</div>';
+    }
+
+    function openStudy(study) {
+      document.getElementById('studyForm').reset();
+      document.getElementById('studyId').value = study?.id || '';
+      document.getElementById('modalTitle').textContent = study ? 'Editar estudio' : 'Nuevo estudio';
+      STUDY_FIELDS.filter(field => !['tags','relatedNoteIds'].includes(field)).forEach(field => {
+        const input = document.getElementById(STUDY_INPUT_IDS[field] || `study${field[0].toUpperCase()}${field.slice(1)}`);
+        if (input) input.value = study?.[field] || (field === 'status' ? 'active' : '');
+      });
+      document.getElementById('studyTags').value = (study?.tags || []).join(', ');
+      const noteSelect = document.getElementById('studyNotes');
+      noteSelect.innerHTML = CotaCore.getNotes().map(note => `<option value="${esc(note.id)}">${esc(note.title)}</option>`).join('');
+      Array.from(noteSelect.options).forEach(option => { option.selected = (study?.relatedNoteIds || []).includes(option.value); });
+      document.getElementById('deleteStudyBtn').hidden = !study;
+      document.getElementById('studyModal').classList.add('open');
+      document.getElementById('studyTitle').focus();
+    }
+
+    function editStudy(id) {
+      const study = CotaCore.getStudies().find(item => item.id === id);
+      if (study) openStudy(study);
+    }
+    function closeStudy() { document.getElementById('studyModal').classList.remove('open'); }
+
+    function quickStudy() {
+      const input = document.getElementById('quickPassage');
+      const passage = input.value.trim();
+      if (!passage) return;
+      const match = passage.match(/^(.+?)\s+(\d.*)$/);
+      const study = CotaCore.saveStudy({title:passage, passage, book:match ? match[1] : '', status:'active', areaId:'fe', tags:['fe','estudio-biblico']});
+      input.value = '';
+      activeView = 'active';
+      setupSelects();
+      renderViews();
+      renderStudies();
+      editStudy(study.id);
+    }
+
+    document.getElementById('studyTemplate').addEventListener('change', event => {
+      const template = CotaCore.getStudyTemplate(event.target.value);
+      document.getElementById('studyObservations').value = template.observations;
+      document.getElementById('studyWordStudy').value = template.wordStudy;
+      document.getElementById('studyInterpretation').value = template.interpretation;
+    });
+
+    document.getElementById('studyForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const id = document.getElementById('studyId').value;
+      const existing = CotaCore.getStudies().find(item => item.id === id);
+      const study = { ...existing, id: existing?.id || '' };
+      STUDY_FIELDS.filter(field => !['tags','relatedNoteIds'].includes(field)).forEach(field => {
+        const input = document.getElementById(STUDY_INPUT_IDS[field] || `study${field[0].toUpperCase()}${field.slice(1)}`);
+        if (input) study[field] = input.value.trim();
+      });
+      study.tags = CotaCore.normalizeTags(document.getElementById('studyTags').value);
+      study.relatedNoteIds = selectedIds(document.getElementById('studyNotes'));
+      CotaCore.saveStudy(study);
+      CotaCore.rememberTags(study.tags);
+      closeStudy();
+      setupSelects();
+      renderStudies();
+    });
+
+    function deleteCurrentStudy() {
+      const id = document.getElementById('studyId').value;
+      if (!id || !confirm('¿Eliminar este estudio? Las notas conservarán su contenido, pero se quitará el enlace.')) return;
+      CotaCore.deleteStudy(id);
+      closeStudy();
+      setupSelects();
+      renderStudies();
+    }
+
+    function exportWorkspace() {
+      const blob = new Blob([JSON.stringify({app:'Cota Workspace',exportedAt:new Date().toISOString(),data:CotaCore.loadWorkspace()},null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `cota-estudio-${new Date().toISOString().slice(0,10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    ['searchInput','bookFilter','tagFilter'].forEach(id => document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderStudies));
+    document.getElementById('quickPassage').addEventListener('keydown', event => { if (event.key === 'Enter') quickStudy(); });
+    document.getElementById('studyModal').addEventListener('click', event => { if (event.target.id === 'studyModal') closeStudy(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeStudy(); });
+    window.addEventListener('cota:workspace-updated', () => { setupSelects(); renderStudies(); });
+
+    setupSelects();
+    renderViews();
+    renderStudies();
+    const linkedStudyId = new URLSearchParams(location.search).get('study');
+    if (linkedStudyId) editStudy(linkedStudyId);
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .catch(error => console.error('No se pudo registrar el service worker de Cota:', error));
+      });
+    }
+  </script>
+</body>
+</html>

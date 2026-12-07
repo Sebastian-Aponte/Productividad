@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <base href="../../" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#F7F3EB" />
+  <meta name="description" content="Notas, recursos y aprendizajes conectados con tus proyectos en Cota." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Cota — Notas y conocimiento</title>
+  <style>
+    :root {
+      --paper:#f7f3eb; --surface:#fffdf8; --ink:#25231f; --muted:#716d65;
+      --line:#e7e0d4; --accent:#c15c39; --green:#4a634d; --soft:#f3e5dc;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink)}
+    a{color:inherit}
+    .shell{width:min(980px,calc(100% - 32px));margin:auto;padding:20px 0 42px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+    .brand{font-family:Georgia,serif;font-size:1.2rem;font-weight:700;text-decoration:none}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .button,.chip{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:9px 13px;color:var(--ink);font:inherit;font-size:.84rem;text-decoration:none;cursor:pointer}
+    .button.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:650}
+    .button.danger{color:#a6422e}
+    .hero{margin:32px 0 24px}
+    .eyebrow{color:var(--green);font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+    h1{font:500 clamp(2.2rem,6vw,3.8rem)/1.05 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+    .hero p{max-width:680px;color:var(--muted);line-height:1.65;margin:0}
+    .capture{display:flex;gap:9px;margin:22px 0}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 12px}
+    textarea{min-height:110px;resize:vertical;line-height:1.55}
+    .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:9px;margin:18px 0}
+    .views{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+    .chip.active{background:var(--ink);border-color:var(--ink);color:white}
+    .results-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;color:var(--muted);font-size:.83rem}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+    .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .card h2{font:600 1.18rem Georgia,serif;margin:0 0 8px}
+    .card p{color:var(--muted);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 14px}
+    .meta,.tags{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{border-radius:999px;background:var(--soft);color:#78442f;padding:4px 8px;font-size:.72rem}
+    .muted{color:var(--muted);font-size:.8rem}
+    .modal{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:16px;background:#1f1b1880;z-index:5}
+    .modal.open{display:flex}
+    .sheet{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--paper);border-radius:20px;padding:20px}
+    .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .sheet-head h2{font:600 1.35rem Georgia,serif;margin:0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .field{margin-bottom:11px}
+    .field label{display:block;color:var(--muted);font-size:.78rem;margin-bottom:5px}
+    .field.full{grid-column:1/-1}
+    .form-actions{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+    .empty{padding:36px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px}
+    footer{margin-top:24px;color:var(--muted);font-size:.77rem;line-height:1.5}
+    @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.capture{flex-direction:column}.shell{width:calc(100% - 24px)}}
+    @media(max-width:460px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .button{padding:8px 10px}.hero{margin-top:22px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./index.html">Cota · Conocimiento</a>
+      <div class="actions">
+        <button class="button" type="button" onclick="exportWorkspace()">Respaldar</button>
+        <button class="button" type="button" onclick="document.getElementById('workspaceImport').click()">Importar</button>
+        <a class="button" href="./apps/raiz/">Raíz · Estudio bíblico</a>
+        <a class="button" href="./index.html" aria-label="Volver a las aplicaciones">Apps</a>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Capturar · relacionar · recuperar</div>
+        <h1>Notas que vuelven a servir.</h1>
+        <p>Guarda ideas, lecturas, decisiones y recursos. Las etiquetas son compartidas con tus proyectos, finanzas y estudios; vincula una nota a un proyecto para encontrarla en contexto.</p>
+      </section>
+      <div class="capture">
+        <input id="quickCapture" type="text" placeholder="Captura una idea en una línea…" aria-label="Captura rápida de nota" />
+        <button class="button primary" type="button" onclick="quickCapture()">Guardar en bandeja</button>
+        <button class="button" type="button" onclick="openNote()">+ Nota completa</button>
+      </div>
+      <div class="views" id="smartViews" aria-label="Vistas inteligentes"></div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Buscar notas y recursos" aria-label="Buscar" />
+        <select id="typeFilter" aria-label="Tipo de nota"></select>
+        <select id="areaFilter" aria-label="Área de vida"></select>
+        <select id="tagFilter" aria-label="Etiqueta"></select>
+      </div>
+      <div class="results-head"><span id="resultsLabel"></span><button class="button" type="button" onclick="openNote()">+ Crear</button></div>
+      <section class="cards" id="notesList" aria-live="polite"></section>
+    </main>
+    <footer>Notas y estudios se guardan en este navegador. Usa “Respaldar” periódicamente; el archivo incluye ambas colecciones compartidas.</footer>
+  </div>
+
+  <div class="modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet">
+      <div class="sheet-head"><h2 id="modalTitle">Nueva nota</h2><button class="button" type="button" onclick="closeNote()">Cerrar</button></div>
+      <form id="noteForm">
+        <input id="noteId" type="hidden" />
+        <div class="form-grid">
+          <div class="field"><label for="noteTemplate">Plantilla</label><select id="noteTemplate"></select></div>
+          <div class="field"><label for="noteType">Tipo</label><select id="noteType"><option value="idea">Idea</option><option value="reading">Lectura</option><option value="meeting">Reunión</option><option value="resource">Recurso</option><option value="reflection">Reflexión</option><option value="quick">Nota rápida</option></select></div>
+          <div class="field full"><label for="noteTitle">Título</label><input id="noteTitle" required maxlength="140" /></div>
+          <div class="field"><label for="noteArea">Área de vida</label><select id="noteArea"></select></div>
+          <div class="field"><label for="noteProject">Proyecto relacionado</label><select id="noteProject"></select></div>
+          <div class="field"><label for="noteStatus">Estado</label><select id="noteStatus"><option value="inbox">Bandeja</option><option value="active">Activa</option><option value="archived">Archivada</option></select></div>
+          <div class="field"><label for="noteTags">Etiquetas separadas por coma</label><input id="noteTags" placeholder="ej. hogar, ideas" /></div>
+          <div class="field full"><label for="noteBody">Contenido</label><textarea id="noteBody" placeholder="Escribe sin preocuparte todavía por organizarlo…"></textarea></div>
+          <div class="field full"><label for="noteStudies">Vincular estudios bíblicos (puedes elegir varios)</label><select id="noteStudies" multiple size="4"></select></div>
+        </div>
+        <div class="form-actions"><button class="button danger" id="deleteNoteBtn" type="button" onclick="deleteCurrentNote()" hidden>Eliminar</button><button class="button primary" type="submit">Guardar nota</button></div>
+      </form>
+    </div>
+  </div>
+  <input id="workspaceImport" type="file" accept="application/json,.json" hidden />
+
+  <script src="./shared/cota-core.js"></script>
+  <script>
+    const VIEWS = [
+      { id: 'all', label: 'Todas' },
+      { id: 'inbox', label: 'Bandeja' },
+      { id: 'active', label: 'Activas' },
+      { id: 'resource', label: 'Recursos' },
+      { id: 'archived', label: 'Archivadas' }
+    ];
+    let activeView = 'all';
+    const esc = value => String(value || '').replace(/[&<>"']/g, char => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[char]));
+    const selectedIds = select => Array.from(select.selectedOptions).map(option => option.value);
+
+    function setupSelects() {
+      document.getElementById('noteTemplate').innerHTML = CotaCore.noteTemplates.map(item => `<option value="${item.id}">${esc(item.label)}</option>`).join('');
+      document.getElementById('typeFilter').innerHTML = '<option value="all">Todos los tipos</option>' + Array.from(document.getElementById('noteType').options).map(option => `<option value="${option.value}">${esc(option.textContent)}</option>`).join('');
+      const areas = '<option value="all">Todas las áreas</option>' + CotaCore.areas.map(area => `<option value="${area.id}">${esc(area.label)}</option>`).join('');
+      document.getElementById('areaFilter').innerHTML = areas;
+      document.getElementById('noteArea').innerHTML = '<option value="">Sin área</option>' + CotaCore.areas.map(area => `<option value="${area.id}">${esc(area.label)}</option>`).join('');
+      document.getElementById('tagFilter').innerHTML = '<option value="all">Todas las etiquetas</option>' + CotaCore.getTags().map(tag => `<option value="${esc(tag)}">#${esc(tag)}</option>`).join('');
+      const projects = CotaCore.getProjects();
+      document.getElementById('noteProject').innerHTML = '<option value="">Sin proyecto vinculado</option>' + projects.map(project => `<option value="${esc(project.id)}">${esc(project.name)}</option>`).join('');
+    }
+
+    function renderViews() {
+      document.getElementById('smartViews').innerHTML = VIEWS.map(view => `<button class="chip ${activeView === view.id ? 'active' : ''}" type="button" onclick="setView('${view.id}')">${view.label}</button>`).join('');
+    }
+
+    function setView(view) {
+      activeView = view;
+      renderViews();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const search = document.getElementById('searchInput').value.trim().toLocaleLowerCase();
+      const type = document.getElementById('typeFilter').value;
+      const area = document.getElementById('areaFilter').value;
+      const tag = document.getElementById('tagFilter').value;
+      const workspace = CotaCore.loadWorkspace();
+      const projects = new Map(CotaCore.getProjects().map(project => [project.id, project]));
+      const studies = new Map(workspace.studies.map(study => [study.id, study]));
+      const notes = workspace.notes.filter(note => {
+        if (activeView === 'inbox' && note.status !== 'inbox') return false;
+        if (activeView === 'active' && note.status !== 'active') return false;
+        if (activeView === 'archived' && note.status !== 'archived') return false;
+        if (activeView === 'resource' && note.type !== 'resource') return false;
+        if (type !== 'all' && note.type !== type) return false;
+        if (area !== 'all' && note.areaId !== area) return false;
+        if (tag !== 'all' && !CotaCore.normalizeTags(note.tags).includes(tag)) return false;
+        const searchable = `${note.title || ''} ${note.body || ''} ${(note.tags || []).join(' ')}`.toLocaleLowerCase();
+        return !search || searchable.includes(search);
+      }).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      document.getElementById('resultsLabel').textContent = `${notes.length} nota(s)`;
+      document.getElementById('notesList').innerHTML = notes.length ? notes.map(note => `
+        <article class="card">
+          <div class="card-top"><div><h2>${esc(note.title)}</h2><div class="meta"><span class="muted">${esc(note.type || 'nota')}</span><span class="muted">${esc(CotaCore.areas.find(item => item.id === note.areaId)?.label || 'Sin área')}</span></div></div><button class="button" type="button" onclick="editNote('${esc(note.id)}')">Abrir</button></div>
+          <p>${esc((note.body || '').slice(0, 360))}${(note.body || '').length > 360 ? '…' : ''}</p>
+          <div class="tags">${CotaCore.normalizeTags(note.tags).map(item => `<span class="tag">#${esc(item)}</span>`).join('')}</div>
+          <div class="meta" style="margin-top:10px;">${note.projectId && projects.has(note.projectId) ? `<a class="muted" href="./apps/productividad/?project=${encodeURIComponent(note.projectId)}">Proyecto: ${esc(projects.get(note.projectId).name)}</a>` : `<span class="muted">${note.status === 'inbox' ? 'En bandeja' : note.status === 'archived' ? 'Archivada' : 'Activa'}</span>`}
+          ${(note.relatedStudyIds || []).filter(id => studies.has(id)).map(id => `<a class="muted" href="./apps/fichas-estudio/?study=${encodeURIComponent(id)}">Estudio: ${esc(studies.get(id).title || studies.get(id).passage)}</a>`).join('')}</div>
+        </article>`).join('') : '<div class="empty" style="grid-column:1/-1;">No hay notas en esta vista. Captura una idea arriba o crea una nota completa.</div>';
+    }
+
+    function openNote(note) {
+      document.getElementById('noteForm').reset();
+      document.getElementById('noteId').value = note?.id || '';
+      document.getElementById('modalTitle').textContent = note ? 'Editar nota' : 'Nueva nota';
+      document.getElementById('noteTitle').value = note?.title || '';
+      document.getElementById('noteType').value = note?.type || 'idea';
+      document.getElementById('noteArea').value = note?.areaId || '';
+      document.getElementById('noteProject').value = note?.projectId || '';
+      document.getElementById('noteStatus').value = note?.status || 'active';
+      document.getElementById('noteTags').value = (note?.tags || []).join(', ');
+      document.getElementById('noteBody').value = note?.body || '';
+      const studySelect = document.getElementById('noteStudies');
+      studySelect.innerHTML = CotaCore.getStudies().map(study => `<option value="${esc(study.id)}">${esc(study.title || study.passage || 'Estudio sin título')}</option>`).join('');
+      Array.from(studySelect.options).forEach(option => { option.selected = (note?.relatedStudyIds || []).includes(option.value); });
+      document.getElementById('deleteNoteBtn').hidden = !note;
+      document.getElementById('noteModal').classList.add('open');
+      document.getElementById('noteTitle').focus();
+    }
+
+    function editNote(id) {
+      const note = CotaCore.getNotes().find(item => item.id === id);
+      if (note) openNote(note);
+    }
+
+    function closeNote() { document.getElementById('noteModal').classList.remove('open'); }
+
+    function quickCapture() {
+      const input = document.getElementById('quickCapture');
+      const title = input.value.trim();
+      if (!title) return;
+      CotaCore.saveNote({ title, type: 'quick', status: 'inbox', tags: [], body: '' });
+      input.value = '';
+      activeView = 'inbox';
+      renderViews();
+      renderNotes();
+    }
+
+    document.getElementById('noteTemplate').addEventListener('change', event => {
+      const template = CotaCore.getNoteTemplate(event.target.value);
+      document.getElementById('noteType').value = template.id === 'lectura' ? 'reading' : template.id === 'reunion' ? 'meeting' : template.id === 'recurso' ? 'resource' : template.id === 'reflexion' ? 'reflection' : 'quick';
+      if (template.body) document.getElementById('noteBody').value = template.body;
+    });
+
+    document.getElementById('noteForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const existing = CotaCore.getNotes().find(item => item.id === document.getElementById('noteId').value);
+      CotaCore.saveNote({
+        ...existing,
+        id: existing?.id || '',
+        title: document.getElementById('noteTitle').value.trim(),
+        type: document.getElementById('noteType').value,
+        areaId: document.getElementById('noteArea').value,
+        projectId: document.getElementById('noteProject').value,
+        status: document.getElementById('noteStatus').value,
+        tags: CotaCore.normalizeTags(document.getElementById('noteTags').value),
+        body: document.getElementById('noteBody').value,
+        relatedStudyIds: selectedIds(document.getElementById('noteStudies'))
+      });
+      CotaCore.rememberTags(CotaCore.normalizeTags(document.getElementById('noteTags').value));
+      closeNote();
+      setupSelects();
+      renderNotes();
+    });
+
+    function deleteCurrentNote() {
+      const id = document.getElementById('noteId').value;
+      if (!id || !confirm('¿Eliminar esta nota? Los estudios vinculados conservarán sus datos, pero se quitará el enlace.')) return;
+      CotaCore.deleteNote(id);
+      closeNote();
+      renderNotes();
+    }
+
+    function exportWorkspace() {
+      const blob = new Blob([JSON.stringify({ app: 'Cota Workspace', exportedAt: new Date().toISOString(), data: CotaCore.loadWorkspace() }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `cota-conocimiento-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('workspaceImport').addEventListener('change', async event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const data = parsed?.data || parsed;
+        if (!Array.isArray(data.notes) || !Array.isArray(data.studies)) throw new Error('El respaldo no contiene notas y estudios válidos.');
+        if (!confirm('Importar reemplazará las notas, estudios y etiquetas compartidas de este navegador. ¿Continuar?')) return;
+        CotaCore.saveWorkspace(data);
+        setupSelects();
+        renderNotes();
+      } catch (error) {
+        alert(`No se pudo importar el respaldo: ${error.message}`);
+      } finally {
+        event.target.value = '';
+      }
+    });
+
+    ['searchInput', 'typeFilter', 'areaFilter', 'tagFilter'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderNotes);
+    });
+    document.getElementById('quickCapture').addEventListener('keydown', event => { if (event.key === 'Enter') quickCapture(); });
+    document.getElementById('noteModal').addEventListener('click', event => { if (event.target.id === 'noteModal') closeNote(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeNote(); });
+    window.addEventListener('cota:workspace-updated', () => { setupSelects(); renderNotes(); });
+
+    setupSelects();
+    renderViews();
+    renderNotes();
+    const linkedNoteId = new URLSearchParams(location.search).get('note');
+    if (linkedNoteId) editNote(linkedNoteId);
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .catch(error => console.error('No se pudo registrar el service worker de Cota:', error));
+      });
+    }
+  </script>
+</body>
+</html>

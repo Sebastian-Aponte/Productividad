@@ -1,7 +1,7 @@
 {
-  "name": "Cota — Horizonte, Foco y Cierre",
+  "name": "Cota — Centro de vida",
   "short_name": "Cota",
-  "description": "Organiza tu horizonte, enfoca tu día y guarda tus cierres.",
+  "description": "Un espacio conectado para productividad, finanzas, conocimiento y vida espiritual.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

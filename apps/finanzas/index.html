@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <base href="../../" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EB" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cota Finanzas" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Cota Finanzas — Cuentas, Flujo, Presupuesto y Análisis</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #F7F3EB;
+      --bg-surface: #EFE8DC;
+      --bg-surface-elevated: #FFFDF9;
+      --bg-pill: #E5DCCB;
+      --bg-hover: #E9E0D0;
+      --text-primary: #1F1C18;
+      --text-secondary: #5E564C;
+      --text-muted: #857B6E;
+      --border-subtle: rgba(31, 28, 24, 0.10);
+      --border-strong: rgba(31, 28, 24, 0.18);
+      --accent-primary: #C15C39;
+      --accent-primary-ink: #FFFDF9;
+      --accent-secondary: #4A634D;
+      --accent-secondary-ink: #F5F9F5;
+      --accent-soft: rgba(193, 92, 57, 0.12);
+      --sage-soft: rgba(74, 99, 77, 0.14);
+      --amber-soft: rgba(180, 118, 28, 0.14);
+      --amber-text: #8A550B;
+      --shadow-card: 0 1px 2px rgba(31, 28, 24, 0.04), 0 8px 24px -12px rgba(31, 28, 24, 0.08);
+      --shadow-float: 0 12px 32px -8px rgba(31, 28, 24, 0.20), 0 2px 6px rgba(31, 28, 24, 0.08);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #141210;
+      --bg-surface: #1D1A17;
+      --bg-surface-elevated: #24201C;
+      --bg-pill: #2C2722;
+      --bg-hover: #2A2520;
+      --text-primary: #F3EDE2;
+      --text-secondary: #B8AEA0;
+      --text-muted: #877D70;
+      --border-subtle: rgba(243, 237, 226, 0.09);
+      --border-strong: rgba(243, 237, 226, 0.18);
+      --accent-primary: #D98A2B;
+      --accent-primary-ink: #17130E;
+      --accent-secondary: #76997A;
+      --accent-secondary-ink: #111912;
+      --accent-soft: rgba(217, 138, 43, 0.15);
+      --sage-soft: rgba(118, 153, 122, 0.16);
+      --amber-soft: rgba(217, 138, 43, 0.16);
+      --amber-text: #E5A452;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.65);
+      --shadow-float: 0 16px 36px -8px rgba(0, 0, 0, 0.75);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 18px 124px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .cota-logo {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn, .chip-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .chip-btn { padding: 7px 11px; }
+
+    .icon-btn:hover, .chip-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .chip-btn.sage-active {
+      background: var(--sage-soft);
+      border-color: var(--accent-secondary);
+      color: var(--accent-secondary);
+      font-weight: 600;
+    }
+
+    .hero-header { margin-bottom: 16px; }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.95rem, 6vw, 2.55rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+      margin: 0;
+    }
+
+    .reminder-banner {
+      background: var(--amber-soft);
+      border: 1px solid rgba(193, 92, 57, 0.25);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reminder-banner.ok {
+      background: var(--sage-soft);
+      border-color: rgba(74, 99, 77, 0.28);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 560px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .accounts-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .account-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .account-type {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .account-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+
+    .account-bal {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1.04rem;
+      margin-top: 6px;
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 15px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--bg-pill);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-secondary);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease, background-color 0.25s ease;
+    }
+
+    .progress-fill.warn { background: #C98A2E; }
+    .progress-fill.over { background: var(--accent-primary); }
+
+    .capture-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 13px 14px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .capture-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .capture-input {
+      flex: 1 1 210px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      outline: none;
+      min-width: 0;
+    }
+
+    .capture-input::placeholder { color: var(--text-muted); }
+
+    .capture-btn {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 15px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .capture-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .hint-tag {
+      background: var(--bg-surface);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+    }
+
+    .section-block { margin-bottom: 22px; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .section-icon {
+      color: var(--accent-primary);
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .section-badge {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .item-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .item-card.income { border-left: 4px solid var(--accent-secondary); }
+    .item-card.expense { border-left: 4px solid var(--accent-primary); }
+    .item-card.transfer { border-left: 4px solid var(--text-secondary); }
+
+    .item-card.due-soon {
+      background: linear-gradient(90deg, var(--amber-soft), var(--bg-surface-elevated) 38%);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-amount {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .item-amount.pos { color: var(--accent-secondary); }
+    .item-amount.neg { color: var(--accent-primary); }
+    .item-amount.neu { color: var(--text-secondary); }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .pill.cat {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      background: var(--sage-soft);
+      color: var(--accent-secondary);
+      border-color: transparent;
+    }
+
+    .pill.acc {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      border-color: transparent;
+    }
+
+    .pill.due {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .pill.tax {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .pill.link {
+      cursor: pointer;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border-color: rgba(193, 92, 57, 0.25);
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+      font-family: var(--font-mono);
+    }
+
+    .compare-table th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .bar-row { margin-bottom: 10px; }
+
+    .bar-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .subtabs {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 600px;
+      z-index: 40;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 6px;
+      box-shadow: var(--shadow-float);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 2px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 13, 10, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow-float);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      margin: 0;
+    }
+
+    .field { margin-bottom: 11px; }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.89rem;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      font-weight: 500;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .invoice-preview-box {
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px;
+      background: var(--bg-surface);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .invoice-preview-box img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 500;
+      z-index: 120;
+      transition: transform 0.25s ease;
+      box-shadow: var(--shadow-float);
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 14px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">
+        <svg class="cota-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line x1="4" y1="7" x2="28" y2="7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="7" y1="4.5" x2="7" y2="9.5" stroke="#C15C39" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="25" y1="4.5" x2="25" y2="9.5" stroke="#C15C39" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9 26V15M16 26V12M23 26V18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="23" cy="13" r="3" fill="#4A634D"/>
+        </svg>
+        <span>Cota Finanzas</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="chip-btn" href="./index.html" style="display:inline-flex;align-items:center;text-decoration:none;" aria-label="Volver a las aplicaciones">Apps</a>
+        <button class="chip-btn" onclick="openDataModal()" title="Exportar, importar o resetear datos">
+          <span>⇄</span><span>Datos</span>
+        </button>
+        <button class="chip-btn" id="notifyBtn" onclick="requestNotifications()" title="Activar avisos de registro y vencimientos">
+          <span>🔔</span><span id="notifyLabel">Avisos</span>
+        </button>
+        <button class="icon-btn" onclick="toggleTheme()" title="Cambiar modo claro / oscuro">
+          <span id="themeIcon">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="viewContainer"></main>
+  </div>
+
+  <nav class="bottom-nav-wrap" aria-label="Navegación de finanzas">
+    <div class="bottom-nav">
+      <button class="nav-item active" data-tab="flujo">
+        <span>◎</span><span>Flujo</span>
+      </button>
+      <button class="nav-item" data-tab="presupuesto">
+        <span>◔</span><span>Presupuesto</span>
+      </button>
+      <button class="nav-item" data-tab="compromisos">
+        <span>◫</span><span>Facturas</span>
+      </button>
+      <button class="nav-item" data-tab="analisis">
+        <span>◩</span><span>Análisis</span>
+      </button>
+      <button class="nav-item" data-tab="renta">
+        <span>✦</span><span>Renta</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Pagar Compromiso eligiendo cuenta -->
+  <div class="modal-backdrop" id="payCommitmentModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="payCommitTitle">Pagar compromiso</h3>
+        <button class="icon-btn" onclick="closeModal('payCommitmentModal')">✕</button>
+      </div>
+      <form id="payCommitmentForm">
+        <input type="hidden" id="payCmId" />
+        <p id="payCommitSubtitle" style="font-size:0.84rem;color:var(--text-secondary);margin-top:0;"></p>
+        <div class="field">
+          <label for="payCmAccount">¿Con qué cuenta deseas pagarlo hoy?</label>
+          <select id="payCmAccount" required></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="payCmAmount">Monto a descontar ($)</label>
+            <input type="number" id="payCmAmount" required min="1" step="any" />
+          </div>
+          <div class="field">
+            <label for="payCmDate">Fecha de pago</label>
+            <input type="date" id="payCmDate" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Confirmar pago desde cuenta elegida</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Categoría -->
+  <div class="modal-backdrop" id="editCategoryModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Editar categoría</h3>
+        <button class="icon-btn" onclick="closeModal('editCategoryModal')">✕</button>
+      </div>
+      <form id="editCategoryForm">
+        <input type="hidden" id="editCatId" />
+        <div class="field">
+          <label for="editCatName">Nombre de la categoría</label>
+          <input type="text" id="editCatName" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="editCatType">Tipo</label>
+            <select id="editCatType">
+              <option value="expense">Egreso (Gasto)</option>
+              <option value="income">Ingreso</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editCatBudget">Tope presupuestal mensual ($)</label>
+            <input type="number" id="editCatBudget" min="0" step="50000" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar cambios de categoría</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Export / Import / Reset -->
+  <div class="modal-backdrop" id="dataModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Respaldo, Migración y Reset</h3>
+        <button class="icon-btn" onclick="closeModal('dataModal')">✕</button>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.85rem;margin-top:0;">
+        Lleva tus cuentas, movimientos, presupuestos, facturas, suscripciones y datos de renta a otro dispositivo o restáuralos.
+      </p>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button type="button" class="btn-primary" onclick="exportFinanceJson()">⬇ Exportar (.json)</button>
+        <button type="button" class="btn-secondary" onclick="copyFinanceJson()">Copiar JSON</button>
+      </div>
+      <div class="surface-card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label style="font-size:0.8rem;font-weight:600;margin:0;">Importar JSON</label>
+          <button type="button" class="chip-btn" onclick="document.getElementById('importFinanceFile').click()">Elegir archivo .json</button>
+          <input type="file" id="importFinanceFile" accept=".json,application/json" style="display:none;" onchange="handleFinanceImportFile(event)" />
+        </div>
+        <textarea id="importFinanceText" placeholder="Pega aquí tu JSON exportado..."></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn-primary" style="padding:8px 14px;font-size:0.8rem;" onclick="importFinanceText()">⬆ Importar datos</button>
+        </div>
+      </div>
+      <div class="surface-card" style="border-color:rgba(193,92,57,0.35);background:var(--accent-soft);margin-bottom:0;">
+        <div style="font-weight:600;color:var(--accent-primary);font-size:0.88rem;margin-bottom:4px;">Resetear datos financieros</div>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin:0 0 10px;">Borra los datos actuales y vuelve a los ejemplos iniciales.</p>
+        <button type="button" class="btn-secondary" style="border-color:var(--accent-primary);color:var(--accent-primary);" onclick="resetFinanceData()">↺ Resetear Cota Finanzas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo Movimiento -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="txModalTitle">Registrar movimiento</h3>
+        <button class="icon-btn" onclick="closeModal('txModal')">✕</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txType" value="expense" />
+        <div class="field">
+          <label for="txDesc">Concepto / Descripción</label>
+          <input type="text" id="txDesc" required placeholder="Ej. Mercado semanal, pago de cliente, panadería..." />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="txAmount">Monto ($)</label>
+            <input type="number" id="txAmount" required min="1" step="any" placeholder="Ej. 85000" />
+          </div>
+          <div class="field">
+            <label for="txAccount" id="txAccountLabel">Cuenta de pago / destino</label>
+            <select id="txAccount"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="txCategory">Categoría</label>
+            <select id="txCategory"></select>
+          </div>
+          <div class="field">
+            <label for="txDate">Fecha</label>
+            <input type="date" id="txDate" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="txInvoice">Nº Factura o Soporte (opcional)</label>
+            <input type="text" id="txInvoice" placeholder="Ej. FE-1048" />
+          </div>
+          <div class="field">
+            <label for="txTaxTag">Clasificación para Renta</label>
+            <select id="txTaxTag">
+              <option value="none">Sin clasificar aún</option>
+              <option value="ingreso_ordinario">Ingreso ordinario / honorarios</option>
+              <option value="costo_deducible">Costo o gasto documentado</option>
+              <option value="soporte_deduccion">Posible soporte / deducción</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="txInvoiceFile">Adjuntar foto o imagen de factura (previsualizable)</label>
+          <input type="file" id="txInvoiceFile" accept="image/*" onchange="handleTxInvoicePreview(event)" />
+          <div id="txInvoicePreviewWrap" style="display:none;" class="invoice-preview-box">
+            <img id="txInvoicePreviewImg" alt="Vista previa de factura" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="txNote">Nota / Emisor</label>
+          <input type="text" id="txNote" placeholder="NIT, proveedor o contexto" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="txProject">Proyecto relacionado</label>
+            <select id="txProject"></select>
+          </div>
+          <div class="field">
+            <label for="txTags">Etiquetas compartidas (coma)</label>
+            <input type="text" id="txTags" placeholder="ej. hogar, reparación" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar movimiento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Previsualizar Factura -->
+  <div class="modal-backdrop" id="invoiceViewerModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="invoiceViewerTitle">Factura / Soporte</h3>
+        <button class="icon-btn" onclick="closeModal('invoiceViewerModal')">✕</button>
+      </div>
+      <div id="invoiceViewerBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar / Ajustar Saldo Real / Eliminar Cuenta -->
+  <div class="modal-backdrop" id="editAccountModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Editar o ajustar cuenta</h3>
+        <button class="icon-btn" onclick="closeModal('editAccountModal')">✕</button>
+      </div>
+      <form id="editAccountForm">
+        <input type="hidden" id="editAccId" />
+        <div class="field">
+          <label for="editAccName">Nombre de la cuenta</label>
+          <input type="text" id="editAccName" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="editAccType">Tipo</label>
+            <select id="editAccType">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Cuenta de ahorros">Cuenta de ahorros</option>
+              <option value="Cuenta corriente">Cuenta corriente</option>
+              <option value="Tarjeta de crédito">Tarjeta de crédito</option>
+              <option value="Billetera digital">Billetera digital</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editAccCurrentBal">Saldo actual en app ($) · solo lectura</label>
+            <input type="number" id="editAccCurrentBal" step="any" readonly />
+            <small style="display:block;margin-top:4px;color:var(--text-muted);">Se actualiza al registrar movimientos o generar un ajuste por saldo real.</small>
+          </div>
+        </div>
+
+        <div class="surface-card" style="background:var(--amber-soft);border-color:rgba(193,92,57,0.28);margin-top:10px;">
+          <div style="font-weight:600;font-size:0.86rem;margin-bottom:4px;">¿Olvidaste registrar movimientos? Ajustar por saldo real</div>
+          <p style="font-size:0.78rem;color:var(--text-secondary);margin:0 0 8px;">
+            Escribe cuánto dinero tienes <strong>realmente</strong> en esta cuenta ahora mismo. Si es menor, se generará un <strong>Gasto de ajuste</strong> por la diferencia; si es mayor, un <strong>Ingreso de ajuste</strong>.
+          </p>
+          <div class="capture-row">
+            <input type="number" id="realCountInput" step="any" placeholder="Saldo real contado hoy ($)" style="flex:1;border:1px solid var(--border-strong);background:var(--bg-surface-elevated);color:var(--text-primary);border-radius:12px;padding:8px 11px;font-family:var(--font-mono);" />
+            <button type="button" class="btn-primary" style="padding:8px 13px;font-size:0.8rem;" onclick="applyRealBalanceAdjustment()">Generar ajuste</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-secondary" style="border-color:var(--accent-primary);color:var(--accent-primary);" onclick="deleteCurrentEditingAccount()">Eliminar cuenta</button>
+          <button type="submit" class="btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Transferencia entre cuentas -->
+  <div class="modal-backdrop" id="transferModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Mover dinero entre cuentas</h3>
+        <button class="icon-btn" onclick="closeModal('transferModal')">✕</button>
+      </div>
+      <form id="transferForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="trFrom">Desde cuenta</label>
+            <select id="trFrom"></select>
+          </div>
+          <div class="field">
+            <label for="trTo">Hacia cuenta</label>
+            <select id="trTo"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="trAmount">Monto a mover ($)</label>
+            <input type="number" id="trAmount" required min="1" step="any" placeholder="Ej. 200000" />
+          </div>
+          <div class="field">
+            <label for="trDate">Fecha</label>
+            <input type="date" id="trDate" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="trNote">Motivo o referencia (opcional)</label>
+          <input type="text" id="trNote" placeholder="Ej. Retiro de efectivo, abono a tarjeta..." />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Registrar transferencia</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva Cuenta -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Nueva cuenta o medio de pago</h3>
+        <button class="icon-btn" onclick="closeModal('accountModal')">✕</button>
+      </div>
+      <form id="accountForm">
+        <div class="field">
+          <label for="accName">Nombre de la cuenta</label>
+          <input type="text" id="accName" required placeholder="Ej. Efectivo billetera, Cuenta principal, Tarjeta..." />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="accType">Tipo</label>
+            <select id="accType">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Cuenta de ahorros">Cuenta de ahorros</option>
+              <option value="Cuenta corriente">Cuenta corriente</option>
+              <option value="Tarjeta de crédito">Tarjeta de crédito</option>
+              <option value="Billetera digital">Billetera digital</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="accBalance">Saldo inicial / actual ($)</label>
+            <input type="number" id="accBalance" required step="any" value="0" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar cuenta</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva o Editar Factura / Gasto Recurrente / Suscripción -->
+  <div class="modal-backdrop" id="commitModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="commitModalTitle">Nueva factura, recurrente o suscripción</h3>
+        <button class="icon-btn" onclick="closeModal('commitModal')">✕</button>
+      </div>
+      <form id="commitForm">
+        <input type="hidden" id="cmEditId" value="" />
+        <div class="field">
+          <label for="cmTitle">Nombre o emisor</label>
+          <input type="text" id="cmTitle" required placeholder="Ej. Factura energía / Suscripción nube / Arriendo" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cmKind">Tipo</label>
+            <select id="cmKind">
+              <option value="factura">Factura por pagar</option>
+              <option value="suscripcion">Suscripción</option>
+              <option value="recurrente">Gasto recurrente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cmRecurrence">Recurrencia / Frecuencia</label>
+            <select id="cmRecurrence">
+              <option value="mensual">Mensual</option>
+              <option value="semanal">Semanal</option>
+              <option value="quincenal">Quincenal</option>
+              <option value="bimestral">Bimestral</option>
+              <option value="trimestral">Trimestral</option>
+              <option value="anual">Anual</option>
+              <option value="unica">Pago único</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cmAmount">Monto ($)</label>
+            <input type="number" id="cmAmount" required min="1" step="any" placeholder="Ej. 120000" />
+          </div>
+          <div class="field">
+            <label for="cmDueDate">Fecha de vencimiento</label>
+            <input type="date" id="cmDueDate" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cmCategory">Categoría</label>
+            <select id="cmCategory"></select>
+          </div>
+          <div class="field">
+            <label for="cmAccount">Cuenta sugerida (opcional al pagar)</label>
+            <select id="cmAccount"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cmProject">Proyecto relacionado</label>
+            <select id="cmProject"></select>
+          </div>
+          <div class="field">
+            <label for="cmTags">Etiquetas compartidas (coma)</label>
+            <input type="text" id="cmTags" placeholder="ej. hogar, preventivo" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cmInvoiceCode">Nº Factura o Referencia</label>
+          <input type="text" id="cmInvoiceCode" placeholder="Ej. FAC-8821" />
+        </div>
+        <div class="grid-2" id="cmPaidStatusRow" style="display:none;">
+          <div class="field" style="display:flex;flex-direction:column;justify-content:center;">
+            <label>Estado del compromiso</label>
+            <span id="cmPaidStatusLabel" style="font-size:0.86rem;font-weight:600;"></span>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;">
+            <button type="button" class="btn-secondary" style="width:100%;border-color:var(--accent-primary);color:var(--accent-primary);" onclick="deleteCurrentEditingCommitment()">Eliminar compromiso</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cmInvoiceFile">Imagen de factura (opcional — deja vacío para conservar la actual)</label>
+          <input type="file" id="cmInvoiceFile" accept="image/*" />
+        </div>
+        <button type="submit" class="btn-primary" id="cmSubmitBtn" style="width:100%;">Guardar compromiso</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="./shared/cota-core.js"></script>
+  <script>
+    const FIN_KEY = 'cota_finanzas_v6';
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function currentMonthStr() {
+      return todayStr().slice(0, 7);
+    }
+
+    function prevMonthStr(ym, monthsBack = 1) {
+      const [y, m] = (ym || currentMonthStr()).split('-').map(Number);
+      const d = new Date(y, (m - 1) - monthsBack, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function offsetDateStr(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym === 'all') return 'Todos los meses';
+      const names = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const [y, m] = ym.split('-');
+      const idx = parseInt(m, 10) - 1;
+      return `${names[idx] || m} ${y}`;
+    }
+
+    function formatRecurrenceLabel(rec) {
+      const map = {
+        mensual: 'Mensual',
+        semanal: 'Semanal',
+        quincenal: 'Quincenal',
+        bimestral: 'Bimestral',
+        trimestral: 'Trimestral',
+        anual: 'Anual',
+        unica: 'Pago único'
+      };
+      return map[rec] || (rec ? String(rec) : 'Mensual');
+    }
+
+    function commitmentRemaining(cm) {
+      if (cm.paid) return 0;
+      const remaining = (Number(cm.amount) || 0) - (Number(cm.paidAmount) || 0);
+      return remaining < 0.01 ? 0 : remaining;
+    }
+
+    function addRecurrenceDate(dateStr, recurrence, anchorDay) {
+      const [year, month, day] = dateStr.split('-').map(Number);
+      const date = new Date(year, month - 1, day, 12);
+      const monthOffsets = { mensual: 1, bimestral: 2, trimestral: 3, anual: 12 };
+      if (recurrence === 'semanal' || recurrence === 'quincenal') {
+        date.setDate(date.getDate() + (recurrence === 'semanal' ? 7 : 15));
+      } else {
+        const target = new Date(year, month - 1 + (monthOffsets[recurrence] || 1), 1, 12);
+        const targetDay = Math.min(anchorDay || day, new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate());
+        target.setDate(targetDay);
+        return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(targetDay).padStart(2, '0')}`;
+      }
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    const DEFAULT_FIN_STATE = {
+      theme: 'light',
+      activeTab: 'flujo',
+      monthFilter: currentMonthStr(),
+      analysisCategoryId: 'all',
+      commitFilter: 'todos',
+      commitTagFilter: 'all',
+      transactionFilters: {
+        type: 'all',
+        accountId: 'all',
+        categoryId: 'all',
+        search: '',
+        from: '',
+        to: ''
+      },
+      dailyHourCost: 35000,
+      simExtraExpense: 0,
+      simExtraIncome: 0,
+      accounts: [
+        { id: 'acc-banco', name: 'Cuenta Principal', type: 'Cuenta de ahorros', balance: 2850000 },
+        { id: 'acc-efectivo', name: 'Efectivo', type: 'Efectivo', balance: 420000 },
+        { id: 'acc-tc', name: 'Tarjeta de Crédito', type: 'Tarjeta de crédito', balance: 0 }
+      ],
+      categories: [
+        { id: 'cat-vivienda', name: 'Vivienda y Servicios', type: 'expense', budget: 1400000 },
+        { id: 'cat-alimentacion', name: 'Alimentación y Mercado', type: 'expense', budget: 950000 },
+        { id: 'cat-operacion', name: 'Operación y Herramientas', type: 'expense', budget: 700000 },
+        { id: 'cat-suscripciones', name: 'Suscripciones y Digital', type: 'expense', budget: 220000 },
+        { id: 'cat-bienestar', name: 'Bienestar y Ocio', type: 'expense', budget: 450000 },
+        { id: 'cat-ajuste-gasto', name: 'Ajuste por Olvido / Arqueo', type: 'expense', budget: 300000 },
+        { id: 'cat-ing-principal', name: 'Ingresos Principales', type: 'income', budget: 0 },
+        { id: 'cat-ing-extra', name: 'Ingresos Extra / Proyectos', type: 'income', budget: 0 },
+        { id: 'cat-ajuste-ingreso', name: 'Ajuste Positivo de Cuenta', type: 'income', budget: 0 }
+      ],
+      transactions: [
+        {
+          id: 'tx-1',
+          type: 'income',
+          desc: 'Honorarios y diseño de proyecto',
+          amount: 2850000,
+          date: todayStr(),
+          accountId: 'acc-banco',
+          toAccountId: null,
+          categoryId: 'cat-ing-principal',
+          invoice: 'FV-204',
+          invoiceImage: '',
+          taxTag: 'ingreso_ordinario',
+          note: 'Abono en cuenta principal'
+        },
+        {
+          id: 'tx-2',
+          type: 'expense',
+          desc: 'Mercado de frescos y despensa',
+          amount: 165000,
+          date: todayStr(),
+          accountId: 'acc-efectivo',
+          toAccountId: null,
+          categoryId: 'cat-alimentacion',
+          invoice: 'POS-9912',
+          invoiceImage: '',
+          taxTag: 'costo_deducible',
+          note: 'Pagado en efectivo'
+        },
+        {
+          id: 'tx-3',
+          type: 'transfer',
+          desc: 'Retiro de efectivo para la semana',
+          amount: 420000,
+          date: offsetDateStr(-1),
+          accountId: 'acc-banco',
+          toAccountId: 'acc-efectivo',
+          categoryId: null,
+          invoice: '',
+          invoiceImage: '',
+          taxTag: 'none',
+          note: 'Movimiento entre cuentas'
+        },
+        {
+          id: 'tx-prev-1',
+          type: 'income',
+          desc: 'Cierre mensual anterior',
+          amount: 2400000,
+          date: `${prevMonthStr(currentMonthStr(), 1)}-18`,
+          accountId: 'acc-banco',
+          toAccountId: null,
+          categoryId: 'cat-ing-principal',
+          invoice: 'FV-190',
+          invoiceImage: '',
+          taxTag: 'ingreso_ordinario',
+          note: 'Mes anterior de referencia'
+        },
+        {
+          id: 'tx-prev-2',
+          type: 'expense',
+          desc: 'Servicios y mercado mes anterior',
+          amount: 1180000,
+          date: `${prevMonthStr(currentMonthStr(), 1)}-20`,
+          accountId: 'acc-banco',
+          toAccountId: null,
+          categoryId: 'cat-vivienda',
+          invoice: 'FE-712',
+          invoiceImage: '',
+          taxTag: 'costo_deducible',
+          note: 'Mes anterior de referencia'
+        }
+      ],
+      commitments: [
+        {
+          id: 'cm-1',
+          title: 'Servicio de internet y telefonía',
+          kind: 'recurrente',
+          recurrence: 'mensual',
+          amount: 135000,
+          dueDate: offsetDateStr(2),
+          categoryId: 'cat-vivienda',
+          accountId: 'acc-banco',
+          invoiceCode: 'REC-309',
+          invoiceImage: '',
+          paid: false
+        },
+        {
+          id: 'cm-2',
+          title: 'Suscripción suite creativa y nube',
+          kind: 'suscripcion',
+          recurrence: 'mensual',
+          amount: 89000,
+          dueDate: offsetDateStr(4),
+          categoryId: 'cat-suscripciones',
+          accountId: 'acc-tc',
+          invoiceCode: 'SUB-112',
+          invoiceImage: '',
+          paid: false
+        },
+        {
+          id: 'cm-3',
+          title: 'Factura proveedor insumos',
+          kind: 'factura',
+          recurrence: 'unica',
+          amount: 310000,
+          dueDate: offsetDateStr(6),
+          categoryId: 'cat-operacion',
+          accountId: 'acc-banco',
+          invoiceCode: 'FE-778',
+          invoiceImage: '',
+          paid: false
+        }
+      ],
+      taxChecklist: [
+        { id: 'tax-1', label: 'Certificados de ingresos y retenciones consolidados', done: false },
+        { id: 'tax-2', label: 'Facturas electrónicas de costos y gastos clasificadas', done: true },
+        { id: 'tax-3', label: 'Soportes de salud, educación o deducciones verificados', done: false },
+        { id: 'tax-4', label: 'Saldos bancarios y deudas vigentes al 31 de diciembre', done: false }
+      ],
+      firedNotifications: []
+    };
+
+    let finState = loadFinState();
+    let pendingTxInvoiceDataUrl = '';
+
+    function loadFinState() {
+      try {
+        const raw = localStorage.getItem(FIN_KEY) || localStorage.getItem('cota_finanzas_v5') || localStorage.getItem('cota_finanzas_v4') || localStorage.getItem('cota_finanzas_v3') || localStorage.getItem('cota_finanzas_v2') || localStorage.getItem('cota_finanzas_v1');
+        if (!raw) return structuredClone(DEFAULT_FIN_STATE);
+        return { ...structuredClone(DEFAULT_FIN_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_FIN_STATE);
+      }
+    }
+
+    function saveFinState() {
+      localStorage.setItem(FIN_KEY, JSON.stringify(finState));
+    }
+
+    function fmtMoney(num) {
+      const n = Number(num) || 0;
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      }).format(n);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._finToast);
+      window._finToast = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function toggleTheme() {
+      finState.theme = finState.theme === 'dark' ? 'light' : 'dark';
+      saveFinState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', finState.theme);
+      document.getElementById('themeIcon').textContent = finState.theme === 'dark' ? '☀' : '☾';
+      document.getElementById('theme-color-meta').setAttribute('content', finState.theme === 'dark' ? '#141210' : '#F7F3EB');
+    }
+
+    async function requestNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Tu navegador no soporta notificaciones');
+        return;
+      }
+      const p = await Notification.requestPermission();
+      updateNotifyLabel();
+      if (p === 'granted') {
+        new Notification('Cota Finanzas · Avisos activos', {
+          body: 'Te avisaré si no has registrado gastos o ingresos y cuando venzan facturas o suscripciones.'
+        });
+        showToast('Avisos activados');
+      } else {
+        showToast('Permiso de notificaciones no concedido');
+      }
+    }
+
+    function updateNotifyLabel() {
+      const lbl = document.getElementById('notifyLabel');
+      if (!('Notification' in window)) { lbl.textContent = 'No disp.'; return; }
+      if (Notification.permission === 'granted') {
+        lbl.textContent = 'Activos';
+        document.getElementById('notifyBtn').classList.add('sage-active');
+      } else {
+        lbl.textContent = 'Avisos';
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Export / Import / Reset
+    function openDataModal() {
+      document.getElementById('importFinanceText').value = '';
+      document.getElementById('dataModal').classList.add('open');
+    }
+
+    function exportFinanceJson() {
+      const payload = { app: 'Cota Finanzas', exportedAt: new Date().toISOString(), data: finState };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cota-finanzas-${todayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    async function copyFinanceJson() {
+      const txt = JSON.stringify({ app: 'Cota Finanzas', exportedAt: new Date().toISOString(), data: finState }, null, 2);
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('JSON copiado');
+      } catch {
+        document.getElementById('importFinanceText').value = txt;
+        showToast('JSON listo en el cuadro para copiar');
+      }
+    }
+
+    function applyFinanceImport(raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        const inc = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!inc || !Array.isArray(inc.transactions)) {
+          showToast('JSON no válido para Cota Finanzas');
+          return;
+        }
+        finState = { ...structuredClone(DEFAULT_FIN_STATE), ...inc };
+        saveFinState();
+        applyTheme();
+        updateNotifyLabel();
+        closeModal('dataModal');
+        render();
+        showToast('Datos financieros importados');
+      } catch {
+        showToast('Error al leer el JSON');
+      }
+    }
+
+    function importFinanceText() { applyFinanceImport(document.getElementById('importFinanceText').value); }
+
+    function handleFinanceImportFile(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = e => { applyFinanceImport(String(e.target?.result || '')); ev.target.value = ''; };
+      r.readAsText(f);
+    }
+
+    function resetFinanceData() {
+      if (!confirm('¿Resetear todos los datos de Cota Finanzas?')) return;
+      ['cota_finanzas_v6', 'cota_finanzas_v5', 'cota_finanzas_v4', 'cota_finanzas_v3', 'cota_finanzas_v2', 'cota_finanzas_v1'].forEach(k => localStorage.removeItem(k));
+      finState = structuredClone(DEFAULT_FIN_STATE);
+      saveFinState();
+      applyTheme();
+      closeModal('dataModal');
+      render();
+      showToast('Datos financieros reseteados');
+    }
+
+    // Accounts
+    function applyAccountDelta(accountId, delta) {
+      const acc = finState.accounts.find(a => a.id === accountId);
+      if (!acc) return;
+      acc.balance = (Number(acc.balance) || 0) + Number(delta || 0);
+    }
+
+    function openAccountModal() {
+      document.getElementById('accName').value = '';
+      document.getElementById('accType').value = 'Efectivo';
+      document.getElementById('accBalance').value = '0';
+      document.getElementById('accountModal').classList.add('open');
+    }
+
+    document.getElementById('accountForm').addEventListener('submit', e => {
+      e.preventDefault();
+      finState.accounts.push({
+        id: 'acc-' + Date.now(),
+        name: document.getElementById('accName').value.trim(),
+        type: document.getElementById('accType').value,
+        balance: Number(document.getElementById('accBalance').value) || 0
+      });
+      saveFinState();
+      closeModal('accountModal');
+      render();
+      showToast('Cuenta añadida');
+    });
+
+    function openEditAccountModal(accId) {
+      const acc = finState.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      document.getElementById('editAccId').value = acc.id;
+      document.getElementById('editAccName').value = acc.name;
+      document.getElementById('editAccType').value = acc.type;
+      document.getElementById('editAccCurrentBal').value = Number(acc.balance) || 0;
+      document.getElementById('realCountInput').value = '';
+      document.getElementById('editAccountModal').classList.add('open');
+    }
+
+    document.getElementById('editAccountForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('editAccId').value;
+      const acc = finState.accounts.find(a => a.id === id);
+      if (!acc) return;
+      acc.name = document.getElementById('editAccName').value.trim() || acc.name;
+      acc.type = document.getElementById('editAccType').value;
+      saveFinState();
+      closeModal('editAccountModal');
+      render();
+      showToast('Cuenta actualizada');
+    });
+
+    function applyRealBalanceAdjustment() {
+      const id = document.getElementById('editAccId').value;
+      const acc = finState.accounts.find(a => a.id === id);
+      const rawReal = document.getElementById('realCountInput').value;
+      if (!acc || rawReal === '') {
+        showToast('Ingresa el saldo real contado en la cuenta');
+        return;
+      }
+      const realBal = Number(rawReal);
+      const currentBal = Number(acc.balance) || 0;
+      const diff = realBal - currentBal;
+
+      if (Math.abs(diff) < 0.01) {
+        showToast('El saldo real ya coincide con el registrado');
+        return;
+      }
+
+      if (diff < 0) {
+        const expAmount = Math.abs(diff);
+        const adjCat = finState.categories.find(c => c.id === 'cat-ajuste-gasto') || finState.categories.find(c => c.type === 'expense');
+        finState.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          type: 'expense',
+          desc: `Ajuste por olvido de registro · ${acc.name}`,
+          amount: expAmount,
+          date: todayStr(),
+          accountId: acc.id,
+          toAccountId: null,
+          categoryId: adjCat ? adjCat.id : null,
+          invoice: '',
+          invoiceImage: '',
+          taxTag: 'none',
+          note: `Saldo anterior: ${fmtMoney(currentBal)} → Saldo real: ${fmtMoney(realBal)}`
+        });
+        acc.balance = realBal;
+        saveFinState();
+        closeModal('editAccountModal');
+        render();
+        showToast(`Gasto de ajuste de ${fmtMoney(expAmount)} generado`);
+      } else {
+        const incCat = finState.categories.find(c => c.id === 'cat-ajuste-ingreso') || finState.categories.find(c => c.type === 'income');
+        finState.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          type: 'income',
+          desc: `Ajuste positivo de saldo · ${acc.name}`,
+          amount: diff,
+          date: todayStr(),
+          accountId: acc.id,
+          toAccountId: null,
+          categoryId: incCat ? incCat.id : null,
+          invoice: '',
+          invoiceImage: '',
+          taxTag: 'none',
+          note: `Saldo anterior: ${fmtMoney(currentBal)} → Saldo real: ${fmtMoney(realBal)}`
+        });
+        acc.balance = realBal;
+        saveFinState();
+        closeModal('editAccountModal');
+        render();
+        showToast(`Ingreso de ajuste de ${fmtMoney(diff)} generado`);
+      }
+    }
+
+    function deleteCurrentEditingAccount() {
+      const id = document.getElementById('editAccId').value;
+      const acc = finState.accounts.find(a => a.id === id);
+      if (!acc) return;
+      if (finState.accounts.length <= 1) {
+        showToast('Debe quedar al menos una cuenta activa');
+        return;
+      }
+      const hasTransactions = finState.transactions.some(tx => tx.accountId === id || tx.toAccountId === id);
+      const hasCommitments = finState.commitments.some(cm => cm.accountId === id);
+      if (hasTransactions || hasCommitments) {
+        showToast('No se puede eliminar una cuenta con historial o compromisos asociados');
+        return;
+      }
+      if (!confirm(`¿Eliminar la cuenta "${acc.name}"?`)) return;
+      finState.accounts = finState.accounts.filter(a => a.id !== id);
+      if (finState.transactionFilters?.accountId === id) finState.transactionFilters.accountId = 'all';
+      saveFinState();
+      closeModal('editAccountModal');
+      render();
+      showToast('Cuenta eliminada');
+    }
+
+    function openTransferModal() {
+      if (finState.accounts.length < 2) {
+        showToast('Crea al menos 2 cuentas para transferir');
+        return;
+      }
+      const opts = finState.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${fmtMoney(a.balance)})</option>`).join('');
+      document.getElementById('trFrom').innerHTML = opts;
+      document.getElementById('trTo').innerHTML = opts;
+      if (finState.accounts.length > 1) document.getElementById('trTo').selectedIndex = 1;
+      document.getElementById('trAmount').value = '';
+      document.getElementById('trDate').value = todayStr();
+      document.getElementById('trNote').value = '';
+      document.getElementById('transferModal').classList.add('open');
+    }
+
+    document.getElementById('transferForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const fromId = document.getElementById('trFrom').value;
+      const toId = document.getElementById('trTo').value;
+      const amount = Math.max(1, Number(document.getElementById('trAmount').value) || 0);
+      const date = document.getElementById('trDate').value || todayStr();
+      const note = document.getElementById('trNote').value.trim();
+
+      if (fromId === toId) {
+        showToast('Elige cuentas de origen y destino distintas');
+        return;
+      }
+
+      applyAccountDelta(fromId, -amount);
+      applyAccountDelta(toId, amount);
+
+      const fromAcc = finState.accounts.find(a => a.id === fromId);
+      const toAcc = finState.accounts.find(a => a.id === toId);
+
+      finState.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        type: 'transfer',
+        desc: `Transferencia: ${fromAcc?.name || 'Origen'} → ${toAcc?.name || 'Destino'}`,
+        amount,
+        date,
+        accountId: fromId,
+        toAccountId: toId,
+        categoryId: null,
+        invoice: '',
+        invoiceImage: '',
+        taxTag: 'none',
+        note: note || 'Movimiento entre cuentas'
+      });
+
+      saveFinState();
+      closeModal('transferModal');
+      render();
+      showToast(`Movidos ${fmtMoney(amount)}`);
+    });
+
+    // Invoice attachment & preview
+    function handleTxInvoicePreview(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) {
+        pendingTxInvoiceDataUrl = '';
+        document.getElementById('txInvoicePreviewWrap').style.display = 'none';
+        return;
+      }
+      const r = new FileReader();
+      r.onload = e => {
+        pendingTxInvoiceDataUrl = String(e.target?.result || '');
+        document.getElementById('txInvoicePreviewImg').src = pendingTxInvoiceDataUrl;
+        document.getElementById('txInvoicePreviewWrap').style.display = 'block';
+      };
+      r.readAsDataURL(f);
+    }
+
+    function openInvoiceViewer(title, code, imgData, note) {
+      document.getElementById('invoiceViewerTitle').textContent = title || 'Factura / Soporte';
+      document.getElementById('invoiceViewerBody').innerHTML = `
+        <div class="meta-row" style="margin-top:0;margin-bottom:10px;">
+          ${code ? `<span class="pill">Nº / Ref: ${escapeHtml(code)}</span>` : ''}
+          ${note ? `<span class="pill cat">${escapeHtml(note)}</span>` : ''}
+        </div>
+        ${imgData
+          ? `<div class="invoice-preview-box"><img src="${imgData}" alt="Factura adjunta" style="max-height:360px;" /></div>`
+          : `<div class="empty-state">Este registro tiene la referencia <strong>${escapeHtml(code || 'de soporte')}</strong> sin imagen adjunta.</div>`
+        }
+      `;
+      document.getElementById('invoiceViewerModal').classList.add('open');
+    }
+
+    function parseQuickFinance(raw) {
+      let text = raw.trim();
+      let type = /^(\+|ingreso|cobro|venta)\b/i.test(text) ? 'income' : 'expense';
+      text = text.replace(/^(\+|ingreso|cobro|venta)\s*/i, '').trim();
+
+      let invoice = '';
+      const invMatch = text.match(/\bfac(?:tura)?[:\s#-]*([A-Za-z0-9-]+)/i);
+      if (invMatch) {
+        invoice = invMatch[1].toUpperCase();
+        text = text.replace(invMatch[0], '').trim();
+      }
+
+      let amount = 0;
+      const numMatch = text.match(/\$?\s*([\d.,]+)\s*(k|mil)?/i);
+      if (numMatch) {
+        let clean = numMatch[1].replace(/\./g, '').replace(',', '.');
+        let val = parseFloat(clean) || 0;
+        if (numMatch[2] && numMatch[2].toLowerCase() === 'k') val *= 1000;
+        if (numMatch[2] && numMatch[2].toLowerCase() === 'mil' && val < 1000) val *= 1000;
+        amount = Math.round(val);
+        text = text.replace(numMatch[0], '').trim();
+      }
+
+      const defaultAcc = finState.accounts[0]?.id || 'acc-banco';
+      const defaultCat = finState.categories.find(c => c.type === type)?.id || null;
+      return {
+        id: 'tx-' + Date.now(),
+        type,
+        desc: text.replace(/\s{2,}/g, ' ').trim() || (type === 'income' ? 'Ingreso rápido' : 'Gasto rápido'),
+        amount,
+        date: todayStr(),
+        accountId: defaultAcc,
+        toAccountId: null,
+        categoryId: defaultCat,
+        projectId: '',
+        tags: [],
+        invoice,
+        invoiceImage: '',
+        taxTag: type === 'income' ? 'ingreso_ordinario' : 'none',
+        note: 'Captura rápida'
+      };
+    }
+
+    function quickAddFinance() {
+      const inp = document.getElementById('quickFinInput');
+      if (!inp || !inp.value.trim()) return;
+      const parsed = parseQuickFinance(inp.value);
+      if (!parsed.amount) {
+        openTxModal(parsed.type, parsed.desc);
+        return;
+      }
+      applyAccountDelta(parsed.accountId, parsed.type === 'income' ? parsed.amount : -parsed.amount);
+      finState.transactions.unshift(parsed);
+      saveFinState();
+      inp.value = '';
+      render();
+      showToast(`${parsed.type === 'income' ? 'Ingreso' : 'Gasto'} de ${fmtMoney(parsed.amount)} registrado`);
+    }
+
+    function openTxModal(type = 'expense', preDesc = '') {
+      pendingTxInvoiceDataUrl = '';
+      document.getElementById('txInvoiceFile').value = '';
+      document.getElementById('txInvoicePreviewWrap').style.display = 'none';
+      document.getElementById('txType').value = type;
+      document.getElementById('txModalTitle').textContent = type === 'income' ? 'Registrar ingreso' : 'Registrar gasto / factura';
+      document.getElementById('txAccountLabel').textContent = type === 'income' ? 'Cuenta donde entra el dinero' : 'Cuenta desde donde sale el gasto';
+      document.getElementById('txDesc').value = preDesc;
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txDate').value = todayStr();
+      document.getElementById('txInvoice').value = '';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txTags').value = '';
+      document.getElementById('txTaxTag').value = type === 'income' ? 'ingreso_ordinario' : 'costo_deducible';
+
+      document.getElementById('txAccount').innerHTML = finState.accounts
+        .map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${fmtMoney(a.balance)})</option>`).join('');
+
+      const cats = finState.categories.filter(c => c.type === type);
+      document.getElementById('txCategory').innerHTML = cats
+        .map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      populateProjectSelect('txProject');
+      document.getElementById('txModal').classList.add('open');
+    }
+
+    function populateProjectSelect(selectId, selectedProjectId = '') {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      select.innerHTML = `<option value="">Sin proyecto vinculado</option>${CotaCore.getProjects().map(project => `<option value="${escapeHtml(project.id)}" ${project.id === selectedProjectId ? 'selected' : ''}>${escapeHtml(project.name)}</option>`).join('')}`;
+    }
+
+    document.getElementById('txForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const type = document.getElementById('txType').value;
+      const amount = Math.max(1, Number(document.getElementById('txAmount').value) || 0);
+      const accountId = document.getElementById('txAccount').value;
+
+      const tx = {
+        id: 'tx-' + Date.now(),
+        type,
+        desc: document.getElementById('txDesc').value.trim(),
+        amount,
+        date: document.getElementById('txDate').value || todayStr(),
+        accountId,
+        toAccountId: null,
+        categoryId: document.getElementById('txCategory').value || null,
+        projectId: document.getElementById('txProject').value || '',
+        tags: CotaCore.normalizeTags(document.getElementById('txTags').value),
+        invoice: document.getElementById('txInvoice').value.trim(),
+        invoiceImage: pendingTxInvoiceDataUrl || '',
+        taxTag: document.getElementById('txTaxTag').value,
+        note: document.getElementById('txNote').value.trim()
+      };
+
+      applyAccountDelta(accountId, type === 'income' ? amount : -amount);
+      finState.transactions.unshift(tx);
+      CotaCore.rememberTags(tx.tags);
+      pendingTxInvoiceDataUrl = '';
+      saveFinState();
+      closeModal('txModal');
+      render();
+      showToast('Movimiento guardado y saldo actualizado');
+    });
+
+    function deleteTx(id) {
+      const tx = finState.transactions.find(t => t.id === id);
+      if (tx) {
+        if (tx.type === 'transfer') {
+          applyAccountDelta(tx.accountId, tx.amount);
+          applyAccountDelta(tx.toAccountId, -tx.amount);
+        } else {
+          applyAccountDelta(tx.accountId, tx.type === 'income' ? -tx.amount : tx.amount);
+        }
+        if (tx.commitmentId) {
+          const commitment = finState.commitments.find(cm => cm.id === tx.commitmentId);
+          if (commitment) {
+            commitment.paidAmount = Math.max(0, (Number(commitment.paidAmount) || 0) - Number(tx.amount || 0));
+            commitment.paid = commitment.paidAmount >= Number(commitment.amount) - 0.01;
+          }
+          const next = finState.commitments.find(cm => cm.generatedByTransactionId === id);
+          if (next && !finState.transactions.some(item => item.commitmentId === next.id && item.id !== id)) {
+            finState.commitments = finState.commitments.filter(cm => cm.id !== next.id);
+          }
+        }
+      }
+      finState.transactions = finState.transactions.filter(t => t.id !== id);
+      saveFinState();
+      render();
+      showToast('Movimiento revertido y eliminado');
+    }
+
+    // Commitments: Create, Edit, Delete, Pay with chosen account
+    function populateCommitSelects(selectedCatId = '', selectedAccId = '', selectedProjectId = '') {
+      document.getElementById('cmCategory').innerHTML = finState.categories
+        .filter(c => c.type === 'expense')
+        .map(c => `<option value="${c.id}" ${c.id === selectedCatId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('cmAccount').innerHTML = finState.accounts
+        .map(a => `<option value="${a.id}" ${a.id === selectedAccId ? 'selected' : ''}>${escapeHtml(a.name)} (${fmtMoney(a.balance)})</option>`).join('');
+      populateProjectSelect('cmProject', selectedProjectId);
+    }
+
+    function openCommitModal() {
+      document.getElementById('cmEditId').value = '';
+      document.getElementById('commitModalTitle').textContent = 'Nueva factura, recurrente o suscripción';
+      document.getElementById('cmSubmitBtn').textContent = 'Guardar compromiso';
+      document.getElementById('cmPaidStatusRow').style.display = 'none';
+      document.getElementById('cmTitle').value = '';
+      document.getElementById('cmKind').value = 'recurrente';
+      document.getElementById('cmRecurrence').value = 'mensual';
+      document.getElementById('cmAmount').value = '';
+      document.getElementById('cmDueDate').value = offsetDateStr(5);
+      document.getElementById('cmInvoiceCode').value = '';
+      document.getElementById('cmTags').value = '';
+      document.getElementById('cmInvoiceFile').value = '';
+      populateCommitSelects();
+      document.getElementById('commitModal').classList.add('open');
+    }
+
+    function openEditCommitModal(cmId) {
+      const cm = finState.commitments.find(c => c.id === cmId);
+      if (!cm) return;
+      document.getElementById('cmEditId').value = cm.id;
+      document.getElementById('commitModalTitle').textContent = 'Editar factura, recurrente o suscripción';
+      document.getElementById('cmSubmitBtn').textContent = 'Guardar cambios';
+      document.getElementById('cmPaidStatusRow').style.display = 'grid';
+      document.getElementById('cmTitle').value = cm.title;
+      document.getElementById('cmKind').value = cm.kind;
+      document.getElementById('cmRecurrence').value = cm.recurrence || 'mensual';
+      document.getElementById('cmAmount').value = cm.amount;
+      document.getElementById('cmDueDate').value = cm.dueDate;
+      document.getElementById('cmInvoiceCode').value = cm.invoiceCode || '';
+      document.getElementById('cmTags').value = CotaCore.normalizeTags(cm.tags).join(', ');
+      const remaining = commitmentRemaining(cm);
+      document.getElementById('cmPaidStatusLabel').textContent = cm.paid
+        ? 'Pagado'
+        : remaining < Number(cm.amount) ? `Abonado · Restan ${fmtMoney(remaining)}` : 'Pendiente por pagar';
+      document.getElementById('cmInvoiceFile').value = '';
+      populateCommitSelects(cm.categoryId || '', cm.accountId || '', cm.projectId || '');
+      document.getElementById('commitModal').classList.add('open');
+    }
+
+    function deleteCurrentEditingCommitment() {
+      const editId = document.getElementById('cmEditId').value;
+      if (!editId) return;
+      if (!confirm('¿Eliminar esta factura, suscripción o gasto recurrente?')) return;
+      finState.commitments = finState.commitments.filter(c => c.id !== editId);
+      saveFinState();
+      closeModal('commitModal');
+      render();
+      showToast('Compromiso eliminado');
+    }
+
+    document.getElementById('commitForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('cmEditId').value;
+      const file = document.getElementById('cmInvoiceFile').files?.[0];
+
+      const persistCommit = (imgData) => {
+        if (editId) {
+          const existing = finState.commitments.find(c => c.id === editId);
+          if (existing) {
+            existing.title = document.getElementById('cmTitle').value.trim() || existing.title;
+            existing.kind = document.getElementById('cmKind').value;
+            existing.recurrence = document.getElementById('cmRecurrence').value || 'mensual';
+            if (existing.paid && existing.paidAmount == null) existing.paidAmount = Number(existing.amount) || 0;
+            existing.amount = Math.max(1, Number(document.getElementById('cmAmount').value) || existing.amount);
+            existing.paidAmount = Math.min(existing.amount, Number(existing.paidAmount) || 0);
+            existing.paid = existing.paidAmount >= existing.amount;
+            existing.dueDate = document.getElementById('cmDueDate').value || existing.dueDate;
+            existing.categoryId = document.getElementById('cmCategory').value;
+            existing.accountId = document.getElementById('cmAccount').value;
+            existing.projectId = document.getElementById('cmProject').value || '';
+            existing.tags = CotaCore.normalizeTags(document.getElementById('cmTags').value);
+            existing.invoiceCode = document.getElementById('cmInvoiceCode').value.trim();
+            if (imgData) existing.invoiceImage = imgData;
+            CotaCore.rememberTags(existing.tags);
+          }
+          saveFinState();
+          closeModal('commitModal');
+          render();
+          showToast('Compromiso actualizado');
+          return;
+        }
+
+        finState.commitments.unshift({
+          id: 'cm-' + Date.now(),
+          title: document.getElementById('cmTitle').value.trim(),
+          kind: document.getElementById('cmKind').value,
+          recurrence: document.getElementById('cmRecurrence').value || 'mensual',
+          amount: Math.max(1, Number(document.getElementById('cmAmount').value) || 0),
+          dueDate: document.getElementById('cmDueDate').value || offsetDateStr(7),
+          categoryId: document.getElementById('cmCategory').value,
+          accountId: document.getElementById('cmAccount').value,
+          projectId: document.getElementById('cmProject').value || '',
+          tags: CotaCore.normalizeTags(document.getElementById('cmTags').value),
+          invoiceCode: document.getElementById('cmInvoiceCode').value.trim(),
+          invoiceImage: imgData || '',
+          paid: false
+        });
+        CotaCore.rememberTags(finState.commitments[0].tags);
+        saveFinState();
+        closeModal('commitModal');
+        render();
+        showToast('Compromiso guardado');
+      };
+
+      if (file) {
+        const r = new FileReader();
+        r.onload = ev => persistCommit(String(ev.target?.result || ''));
+        r.readAsDataURL(file);
+      } else {
+        persistCommit('');
+      }
+    });
+
+    function openPayCommitmentModal(id) {
+      const cm = finState.commitments.find(c => c.id === id);
+      if (!cm) return;
+      document.getElementById('payCmId').value = cm.id;
+      document.getElementById('payCommitTitle').textContent = `Pagar: ${cm.title}`;
+      document.getElementById('payCommitSubtitle').textContent = `Tipo: ${cm.kind} · Recurrencia: ${formatRecurrenceLabel(cm.recurrence)} · Vence: ${cm.dueDate} · Restante: ${fmtMoney(commitmentRemaining(cm))}`;
+      document.getElementById('payCmAmount').value = commitmentRemaining(cm);
+      document.getElementById('payCmAmount').max = commitmentRemaining(cm);
+      document.getElementById('payCmDate').value = todayStr();
+      document.getElementById('payCmAccount').innerHTML = finState.accounts
+        .map(a => `<option value="${a.id}">${escapeHtml(a.name)} — Disponible: ${fmtMoney(a.balance)}</option>`).join('');
+      document.getElementById('payCommitmentModal').classList.add('open');
+    }
+
+    function scheduleNextCommitment(cm, payDate, paymentTxId) {
+      if (!cm.recurrence || cm.recurrence === 'unica' || !/^\d{4}-\d{2}-\d{2}$/.test(cm.dueDate || '')) return;
+      const sourceId = cm.sourceId || cm.id;
+      const anchorDay = Number(cm.recurrenceDay) || Number(cm.dueDate.slice(-2));
+      let nextDueDate = addRecurrenceDate(cm.dueDate, cm.recurrence, anchorDay);
+      while (nextDueDate <= payDate) {
+        const next = addRecurrenceDate(nextDueDate, cm.recurrence, anchorDay);
+        if (next <= nextDueDate) return;
+        nextDueDate = next;
+      }
+      if (finState.commitments.some(item => (item.sourceId || item.id) === sourceId && item.dueDate === nextDueDate)) return;
+      finState.commitments.unshift({
+        ...cm,
+        id: 'cm-' + Date.now(),
+        sourceId,
+        generatedByTransactionId: paymentTxId,
+        recurrenceDay: anchorDay,
+        dueDate: nextDueDate,
+        paid: false,
+        paidAmount: 0,
+        invoiceCode: '',
+        invoiceImage: ''
+      });
+    }
+
+    document.getElementById('payCommitmentForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('payCmId').value;
+      const cm = finState.commitments.find(c => c.id === id);
+      if (!cm) return;
+      const accId = document.getElementById('payCmAccount').value;
+      const payAmt = Number(document.getElementById('payCmAmount').value);
+      const payDate = document.getElementById('payCmDate').value || todayStr();
+      const remaining = commitmentRemaining(cm);
+      if (!Number.isFinite(payAmt) || payAmt <= 0 || payAmt > remaining + 0.01) {
+        showToast(`El pago debe ser mayor que cero y no superar el saldo pendiente (${fmtMoney(remaining)})`);
+        return;
+      }
+
+      cm.paidAmount = Math.min(Number(cm.amount) || 0, (Number(cm.paidAmount) || 0) + payAmt);
+      cm.paid = cm.paidAmount >= Number(cm.amount) - 0.01;
+      cm.accountId = accId;
+      applyAccountDelta(accId, -payAmt);
+
+      const acc = finState.accounts.find(a => a.id === accId);
+      const paymentTx = {
+        id: 'tx-' + Date.now(),
+        type: 'expense',
+        desc: `${cm.title} (${cm.kind} · ${formatRecurrenceLabel(cm.recurrence)})`,
+        amount: payAmt,
+        date: payDate,
+        accountId: accId,
+        toAccountId: null,
+        categoryId: cm.categoryId,
+        projectId: cm.projectId || '',
+        tags: CotaCore.normalizeTags(cm.tags),
+        invoice: cm.invoiceCode || '',
+        invoiceImage: cm.invoiceImage || '',
+        taxTag: 'costo_deducible',
+        note: `Pagado desde ${acc?.name || 'cuenta elegida'}`,
+        commitmentId: cm.id
+      };
+      finState.transactions.unshift(paymentTx);
+
+      if (cm.paid) scheduleNextCommitment(cm, payDate, paymentTx.id);
+      saveFinState();
+      closeModal('payCommitmentModal');
+      render();
+      showToast(`${cm.paid ? 'Compromiso pagado' : 'Abono registrado'} desde ${acc?.name || 'cuenta elegida'} (${fmtMoney(payAmt)})`);
+    });
+
+    function daysUntil(dateStr) {
+      const now = new Date(todayStr() + 'T00:00:00');
+      const target = new Date((dateStr || todayStr()) + 'T00:00:00');
+      return Math.round((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function getAvailableMonths() {
+      const set = new Set([currentMonthStr(), prevMonthStr(currentMonthStr(), 1)]);
+      finState.transactions.forEach(t => {
+        if (t.date && t.date.length >= 7) set.add(t.date.slice(0, 7));
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function getFilteredTransactions() {
+      const mf = finState.monthFilter || 'all';
+      if (mf === 'all') return finState.transactions;
+      return finState.transactions.filter(t => (t.date || '').startsWith(mf));
+    }
+
+    function getBudgetMonthCount() {
+      if (finState.monthFilter !== 'all') return 1;
+      const months = finState.transactions
+        .map(t => (t.date || '').slice(0, 7))
+        .filter(m => /^\d{4}-\d{2}$/.test(m));
+      if (!months.length) return 1;
+      months.push(currentMonthStr());
+      const sorted = months.sort();
+      const [startYear, startMonth] = sorted[0].split('-').map(Number);
+      const [endYear, endMonth] = sorted[sorted.length - 1].split('-').map(Number);
+      return Math.max(1, (endYear - startYear) * 12 + endMonth - startMonth + 1);
+    }
+
+    function getTransactionViewFilters() {
+      const saved = finState.transactionFilters || {};
+      return { type: 'all', accountId: 'all', categoryId: 'all', projectId: 'all', tag: 'all', search: '', from: '', to: '', ...saved };
+    }
+
+    function getVisibleTransactions() {
+      const filters = getTransactionViewFilters();
+      const search = filters.search.trim().toLocaleLowerCase();
+      return getFilteredTransactions().filter(tx => {
+        if (filters.type !== 'all' && tx.type !== filters.type) return false;
+        if (filters.accountId !== 'all' && tx.accountId !== filters.accountId && tx.toAccountId !== filters.accountId) return false;
+        if (filters.categoryId !== 'all' && tx.categoryId !== filters.categoryId) return false;
+        if (filters.projectId !== 'all' && tx.projectId !== filters.projectId) return false;
+        if (filters.tag !== 'all' && !CotaCore.normalizeTags(tx.tags).includes(filters.tag)) return false;
+        if (filters.from && tx.date < filters.from) return false;
+        if (filters.to && tx.date > filters.to) return false;
+        if (search) {
+          const category = finState.categories.find(c => c.id === tx.categoryId);
+          const account = finState.accounts.find(a => a.id === tx.accountId);
+          const haystack = [tx.desc, tx.note, tx.invoice, category?.name, account?.name].join(' ').toLocaleLowerCase();
+          if (!haystack.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function setTransactionFilter(key, value) {
+      finState.transactionFilters = { ...getTransactionViewFilters(), [key]: value };
+      saveFinState();
+      render();
+    }
+
+    function getMetrics(txList = finState.transactions) {
+      const totalAccounts = finState.accounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+      const incomes = txList.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const expenses = txList.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const totalBudget = finState.categories.filter(c => c.type === 'expense').reduce((s, c) => s + Math.max(0, Number(c.budget) || 0), 0) * getBudgetMonthCount();
+      const openCommitments = finState.commitments.reduce((s, c) => s + commitmentRemaining(c), 0);
+      const realSlack = totalAccounts - openCommitments;
+      const todayExpenses = finState.transactions.filter(t => t.type === 'expense' && t.date === todayStr());
+      const todayIncomes = finState.transactions.filter(t => t.type === 'income' && t.date === todayStr());
+      const dueSoon = finState.commitments.filter(c => !c.paid && daysUntil(c.dueDate) >= 0 && daysUntil(c.dueDate) <= 5);
+      const overdue = finState.commitments.filter(c => !c.paid && daysUntil(c.dueDate) < 0);
+      return { totalAccounts, incomes, expenses, totalBudget, openCommitments, realSlack, todayExpenses, todayIncomes, dueSoon, overdue };
+    }
+
+    function setMonthFilter(ym) {
+      finState.monthFilter = ym;
+      saveFinState();
+      render();
+    }
+
+    function renderMonthFilterBar() {
+      const months = getAvailableMonths();
+      const cur = finState.monthFilter || 'all';
+      return `
+        <div class="subtabs">
+          <span style="font-size:0.75rem;color:var(--text-muted);font-family:var(--font-mono);">MES:</span>
+          <button class="chip-btn ${cur === 'all' ? 'active' : ''}" onclick="setMonthFilter('all')">Todos</button>
+          ${months.map(m => `
+            <button class="chip-btn ${cur === m ? 'active' : ''}" onclick="setMonthFilter('${m}')">${escapeHtml(formatMonthLabel(m))}</button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderTransactionFilterBar() {
+      const filters = getTransactionViewFilters();
+      const selected = (value, current) => value === current ? 'selected' : '';
+      return `
+        <div class="surface-card" style="margin-bottom:14px;">
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="txFilterSearch">Buscar concepto, nota o factura</label>
+              <input id="txFilterSearch" type="search" value="${escapeHtml(filters.search)}" placeholder="Ej. mercado, arriendo, factura" onchange="setTransactionFilter('search', this.value)" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="txFilterType">Tipo de movimiento</label>
+              <select id="txFilterType" onchange="setTransactionFilter('type', this.value)">
+                <option value="all" ${selected('all', filters.type)}>Todos</option>
+                <option value="income" ${selected('income', filters.type)}>Ingresos</option>
+                <option value="expense" ${selected('expense', filters.type)}>Gastos</option>
+                <option value="transfer" ${selected('transfer', filters.type)}>Transferencias</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="txFilterAccount">Cuenta</label>
+              <select id="txFilterAccount" onchange="setTransactionFilter('accountId', this.value)">
+                <option value="all" ${selected('all', filters.accountId)}>Todas las cuentas</option>
+                ${finState.accounts.map(a => `<option value="${escapeHtml(a.id)}" ${selected(a.id, filters.accountId)}>${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="txFilterCategory">Categoría</label>
+              <select id="txFilterCategory" onchange="setTransactionFilter('categoryId', this.value)">
+                <option value="all" ${selected('all', filters.categoryId)}>Todas las categorías</option>
+                ${finState.categories.map(c => `<option value="${escapeHtml(c.id)}" ${selected(c.id, filters.categoryId)}>${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="txFilterProject">Proyecto</label>
+              <select id="txFilterProject" onchange="setTransactionFilter('projectId', this.value)">
+                <option value="all" ${selected('all', filters.projectId)}>Todos los proyectos</option>
+                ${CotaCore.getProjects().map(project => `<option value="${escapeHtml(project.id)}" ${selected(project.id, filters.projectId)}>${escapeHtml(project.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="txFilterTag">Etiqueta compartida</label>
+              <select id="txFilterTag" onchange="setTransactionFilter('tag', this.value)">
+                <option value="all" ${selected('all', filters.tag)}>Todas las etiquetas</option>
+                ${CotaCore.getTags().map(tag => `<option value="${escapeHtml(tag)}" ${selected(tag, filters.tag)}>#${escapeHtml(tag)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:0;">
+                <label for="txFilterFrom">Desde</label>
+                <input id="txFilterFrom" type="date" value="${escapeHtml(filters.from)}" onchange="setTransactionFilter('from', this.value)" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="txFilterTo">Hasta</label>
+                <input id="txFilterTo" type="date" value="${escapeHtml(filters.to)}" onchange="setTransactionFilter('to', this.value)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReminderBanner(m) {
+      const missingExp = m.todayExpenses.length === 0;
+      const missingInc = m.todayIncomes.length === 0;
+      const dueCount = m.dueSoon.length;
+
+      if (!missingExp && !missingInc && dueCount === 0 && m.overdue.length === 0) {
+        return `<div class="reminder-banner ok"><div style="font-size:0.84rem;"><strong>✓ Registro al día</strong> · Hoy tienes movimientos anotados y sin vencimientos urgentes en 5 días.</div></div>`;
+      }
+
+      const parts = [];
+      if (missingExp) parts.push('Sin gastos registrados hoy');
+      if (missingInc) parts.push('sin ingresos anotados hoy');
+      if (dueCount > 0) parts.push(`${dueCount} vencimiento(s) en ≤5 días`);
+      if (m.overdue.length > 0) parts.push(`${m.overdue.length} compromiso(s) vencido(s)`);
+
+      return `
+        <div class="reminder-banner">
+          <div style="font-size:0.84rem;"><strong>🔔 Recordatorio Cota:</strong> ${parts.join(' · ')}.</div>
+          <div style="display:flex;gap:6px;">
+            <button class="chip-btn" onclick="openTxModal('expense')">+ Gasto</button>
+            <button class="chip-btn" onclick="openTxModal('income')">+ Ingreso</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlujoView() {
+      const filteredTx = getFilteredTransactions();
+      const visibleTx = getVisibleTransactions();
+      const m = getMetrics(filteredTx);
+      const projectNames = new Map(CotaCore.getProjects().map(project => [project.id, project.name]));
+
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Cuentas, flujo y soportes · Cota Finanzas</div>
+          <h1 class="hero-title">Tu Dinero Hoy</h1>
+          <p class="hero-subtitle">Revisa tus cuentas y filtra movimientos por período, proyecto, etiqueta o categoría. Vincula cada registro al proyecto al que sirve.</p>
+        </section>
+
+        ${renderReminderBanner(m)}
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total en cuentas</div>
+            <div class="kpi-val">${fmtMoney(m.totalAccounts)}</div>
+            <div class="kpi-sub">${finState.accounts.length} cuentas activas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Ingresos (${formatMonthLabel(finState.monthFilter)})</div>
+            <div class="kpi-val" style="color:var(--accent-secondary);">${fmtMoney(m.incomes)}</div>
+            <div class="kpi-sub">Entradas en período</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gastos (${formatMonthLabel(finState.monthFilter)})</div>
+            <div class="kpi-val" style="color:var(--accent-primary);">${fmtMoney(m.expenses)}</div>
+            <div class="kpi-sub">Salidas en período</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Holgura real</div>
+            <div class="kpi-val" style="color:${m.realSlack >= 0 ? 'var(--accent-secondary)' : 'var(--accent-primary)'};">${fmtMoney(m.realSlack)}</div>
+            <div class="kpi-sub">Tras ${fmtMoney(m.openCommitments)} por vencer</div>
+          </div>
+        </div>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◈</span>
+              <h2 class="section-title">Dónde está tu dinero</h2>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="chip-btn" onclick="openTransferModal()">⇄ Mover entre cuentas</button>
+              <button class="chip-btn" onclick="openAccountModal()">+ Cuenta</button>
+            </div>
+          </div>
+          <div class="accounts-strip">
+            ${finState.accounts.map(acc => `
+              <div class="account-card">
+                <div>
+                  <div class="account-type">${escapeHtml(acc.type)}</div>
+                  <div class="account-name">${escapeHtml(acc.name)}</div>
+                  <div class="account-bal">${fmtMoney(acc.balance)}</div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;">
+                  <button class="chip-btn" style="padding:5px 10px;" onclick="openEditAccountModal('${acc.id}')">✎ Editar / Ajustar</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="capture-box">
+          <div class="capture-row">
+            <input
+              type="text"
+              class="capture-input"
+              id="quickFinInput"
+              placeholder="Ej. Mercado 75000 fac FE-120  o  + Asesoría 450k"
+              onkeydown="if(event.key==='Enter') quickAddFinance()"
+            />
+            <button class="capture-btn" onclick="quickAddFinance()">Registrar</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="chip-btn" onclick="openTxModal('expense')">− Gasto / Factura</button>
+            <button class="chip-btn" onclick="openTxModal('income')">+ Ingreso</button>
+            <button class="chip-btn" onclick="openTransferModal()">⇄ Transferir</button>
+            <button class="chip-btn" onclick="openCommitModal()">◫ Nueva factura / susc.</button>
+          </div>
+          <div class="capture-hints">
+            <span>Captura rápida:</span>
+            <span class="hint-tag">+ concepto 250k</span>
+            <span class="hint-tag">panadería 18000</span>
+            <span class="hint-tag">insumos 120000 fac FE-88</span>
+          </div>
+        </section>
+
+        ${renderMonthFilterBar()}
+        ${renderTransactionFilterBar()}
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">☰</span>
+              <h2 class="section-title">Movimientos · ${escapeHtml(formatMonthLabel(finState.monthFilter))}</h2>
+            </div>
+            <span class="section-badge">${visibleTx.length} registros</span>
+          </div>
+          ${visibleTx.length
+          ? visibleTx.map(tx => {
+                const cat = finState.categories.find(c => c.id === tx.categoryId);
+                const acc = finState.accounts.find(a => a.id === tx.accountId);
+                const toAcc = tx.toAccountId ? finState.accounts.find(a => a.id === tx.toAccountId) : null;
+                const badgeAmtClass = tx.type === 'income' ? 'pos' : (tx.type === 'expense' ? 'neg' : 'neu');
+                const prefix = tx.type === 'income' ? '+' : (tx.type === 'expense' ? '−' : '⇄ ');
+                const hasInvoice = Boolean(tx.invoice || tx.invoiceImage);
+                return `
+                  <article class="item-card ${tx.type}">
+                    <div class="item-top">
+                      <div>
+                        <div style="font-weight:600;">${escapeHtml(tx.desc)}</div>
+                        <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">
+                          ${escapeHtml(tx.date)}${tx.note ? ' · ' + escapeHtml(tx.note) : ''}
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="item-amount ${badgeAmtClass}">${prefix}${fmtMoney(tx.amount)}</span>
+                        <button class="icon-btn" style="width:28px;height:28px;font-size:0.75rem;" onclick="deleteTx('${tx.id}')" title="Eliminar">✕</button>
+                      </div>
+                    </div>
+                    <div class="meta-row">
+                      ${acc ? `<span class="pill acc">${tx.type === 'income' ? 'Entró en: ' : (tx.type === 'expense' ? 'Salió de: ' : 'Desde: ')}${escapeHtml(acc.name)}</span>` : ''}
+                      ${toAcc ? `<span class="pill acc">Hacia: ${escapeHtml(toAcc.name)}</span>` : ''}
+                      ${cat ? `<span class="pill cat">${escapeHtml(cat.name)}</span>` : ''}
+                      ${tx.projectId && projectNames.has(tx.projectId) ? `<a class="pill link" href="./apps/productividad/?project=${encodeURIComponent(tx.projectId)}">Proyecto: ${escapeHtml(projectNames.get(tx.projectId))}</a>` : ''}
+                      ${CotaCore.normalizeTags(tx.tags).map(tag => `<span class="pill">${escapeHtml(tag)}</span>`).join('')}
+                      ${hasInvoice
+                        ? `<span class="pill link" onclick="openInvoiceViewer('${escapeHtml(tx.desc)}', '${escapeHtml(tx.invoice)}', '${escapeHtml(tx.invoiceImage)}', '${escapeHtml(tx.note)}')">🧾 ${tx.invoice ? escapeHtml(tx.invoice) : 'Ver factura'}</span>`
+                        : ''
+                      }
+                      ${tx.taxTag && tx.taxTag !== 'none' ? `<span class="pill tax">Renta: ${escapeHtml(tx.taxTag.replace('_', ' '))}</span>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')
+            : `<div class="empty-state">No hay movimientos que coincidan con los filtros seleccionados.</div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderBudgetView() {
+      const expCats = finState.categories.filter(c => c.type === 'expense');
+      const incCats = finState.categories.filter(c => c.type === 'income');
+      const budgetMonths = getBudgetMonthCount();
+      const totalBudget = expCats.reduce((s, c) => s + Math.max(0, Number(c.budget) || 0), 0) * budgetMonths;
+      const monthTx = getFilteredTransactions();
+      const totalSpent = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Topes y categorías libres · Cota Finanzas</div>
+          <h1 class="hero-title">Presupuesto</h1>
+          <p class="hero-subtitle">Edita nombres o topes, crea categorías de ingresos o egresos y elimina las que ya no uses.</p>
+        </section>
+
+        ${renderMonthFilterBar()}
+
+        <div class="surface-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>Presupuesto (${escapeHtml(formatMonthLabel(finState.monthFilter))}${budgetMonths > 1 ? ` · ${budgetMonths} meses` : ''})</strong>
+            <span style="font-family:var(--font-mono);font-size:0.84rem;">${fmtMoney(totalSpent)} / ${totalBudget ? fmtMoney(totalBudget) : 'Sin topes definidos'}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${totalBudget && totalSpent > totalBudget ? 'over' : (totalBudget && totalSpent > totalBudget * 0.8 ? 'warn' : '')}" style="width:${totalBudget ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0}%"></div>
+          </div>
+        </div>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◔</span>
+              <h2 class="section-title">Categorías de egresos</h2>
+            </div>
+            <span class="section-badge">${expCats.length} categorías</span>
+          </div>
+          ${expCats.map(cat => {
+            const spent = monthTx
+              .filter(t => t.type === 'expense' && t.categoryId === cat.id)
+              .reduce((s, t) => s + t.amount, 0);
+            const cap = Math.max(0, Number(cat.budget) || 0) * budgetMonths;
+            const pct = cap ? Math.min(100, Math.round((spent / cap) * 100)) : 0;
+            return `
+              <div class="item-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+                  <strong>${escapeHtml(cat.name)}${budgetMonths > 1 ? ` <span style="font-size:0.72rem;color:var(--text-muted);">(${budgetMonths} meses)</span>` : ''}</strong>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-family:var(--font-mono);font-size:0.82rem;">${fmtMoney(spent)} / ${fmtMoney(cap)}</span>
+                    <button class="chip-btn" style="padding:4px 9px;" onclick="openEditCategoryModal('${cat.id}')">✎ Editar</button>
+                    <button class="icon-btn" style="width:26px;height:26px;font-size:0.72rem;" onclick="deleteCategory('${cat.id}')" title="Eliminar categoría">✕</button>
+                  </div>
+                </div>
+                <div class="progress-track" style="margin-bottom:8px;">
+                  <div class="progress-fill ${cap && spent > cap ? 'over' : (cap && pct >= 80 ? 'warn' : '')}" style="width:${pct}%"></div>
+                </div>
+                <span style="font-size:0.78rem;color:var(--text-secondary);">
+                  ${!cap ? 'Sin tope definido' : spent > cap ? `Excedido por ${fmtMoney(spent - cap)}` : `Disponible: ${fmtMoney(Math.max(0, cap - spent))}`}
+                </span>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">✦</span>
+              <h2 class="section-title">Categorías de ingresos</h2>
+            </div>
+            <span class="section-badge">${incCats.length} categorías</span>
+          </div>
+          ${incCats.length
+            ? incCats.map(cat => {
+                const earned = monthTx
+                  .filter(t => t.type === 'income' && t.categoryId === cat.id)
+                  .reduce((s, t) => s + t.amount, 0);
+                return `
+                  <div class="item-card income" style="padding:11px 14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                      <strong>${escapeHtml(cat.name)}</strong>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="item-amount pos">${fmtMoney(earned)}</span>
+                        <button class="chip-btn" style="padding:4px 9px;" onclick="openEditCategoryModal('${cat.id}')">✎ Editar</button>
+                        <button class="icon-btn" style="width:26px;height:26px;font-size:0.72rem;" onclick="deleteCategory('${cat.id}')" title="Eliminar categoría">✕</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : `<div class="empty-state">No hay categorías de ingresos creadas.</div>`
+          }
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">+</span>
+              <h2 class="section-title">Crear nueva categoría</h2>
+            </div>
+          </div>
+          <div class="surface-card">
+            <div class="capture-row">
+              <input type="text" id="newCatName" placeholder="Nombre de categoría (ej. Salud, Arrendamientos, Consultoría)" style="flex:1;border:1px solid var(--border-strong);background:var(--bg-surface-elevated);color:var(--text-primary);border-radius:12px;padding:9px 12px;" />
+              <select id="newCatType" style="width:auto;border:1px solid var(--border-strong);background:var(--bg-surface-elevated);color:var(--text-primary);border-radius:12px;padding:9px 10px;">
+                <option value="expense">Egreso (Gasto)</option>
+                <option value="income">Ingreso</option>
+              </select>
+              <input type="number" id="newCatBudget" placeholder="Tope $" step="50000" min="0" style="width:130px;border:1px solid var(--border-strong);background:var(--bg-surface-elevated);color:var(--text-primary);border-radius:12px;padding:9px 10px;" />
+              <button class="btn-primary" onclick="addNewCategory()">+ Crear</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function openEditCategoryModal(catId) {
+      const cat = finState.categories.find(c => c.id === catId);
+      if (!cat) return;
+      document.getElementById('editCatId').value = cat.id;
+      document.getElementById('editCatName').value = cat.name;
+      document.getElementById('editCatType').value = cat.type;
+      document.getElementById('editCatBudget').value = cat.budget || 0;
+      document.getElementById('editCategoryModal').classList.add('open');
+    }
+
+    document.getElementById('editCategoryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('editCatId').value;
+      const cat = finState.categories.find(c => c.id === id);
+      if (!cat) return;
+      const newType = document.getElementById('editCatType').value;
+      if (newType !== cat.type) {
+        const hasIncompatibleTransactions = finState.transactions.some(tx => tx.categoryId === id && tx.type !== newType);
+        const hasIncompatibleCommitments = newType !== 'expense' && finState.commitments.some(cm => cm.categoryId === id);
+        if (hasIncompatibleTransactions || hasIncompatibleCommitments) {
+          showToast('No se puede cambiar el tipo: hay movimientos o compromisos asociados');
+          return;
+        }
+      }
+      cat.name = document.getElementById('editCatName').value.trim() || cat.name;
+      cat.type = newType;
+      cat.budget = cat.type === 'expense' ? Math.max(0, Number(document.getElementById('editCatBudget').value) || 0) : 0;
+      saveFinState();
+      closeModal('editCategoryModal');
+      render();
+      showToast('Categoría actualizada');
+    });
+
+    function addNewCategory() {
+      const name = document.getElementById('newCatName')?.value.trim();
+      const type = document.getElementById('newCatType')?.value || 'expense';
+      const budget = Math.max(0, Number(document.getElementById('newCatBudget')?.value) || 0);
+      if (!name) return;
+      finState.categories.push({
+        id: 'cat-' + Date.now(),
+        name,
+        type,
+        budget: type === 'expense' ? budget : 0
+      });
+      saveFinState();
+      render();
+      showToast('Categoría creada');
+    }
+
+    function deleteCategory(catId) {
+      const cat = finState.categories.find(c => c.id === catId);
+      if (!cat) return;
+      if (!confirm(`¿Eliminar la categoría "${cat.name}"? Los movimientos asociados quedarán sin categoría asignada.`)) return;
+      finState.categories = finState.categories.filter(c => c.id !== catId);
+      finState.transactions.forEach(t => { if (t.categoryId === catId) t.categoryId = null; });
+      finState.commitments.forEach(c => { if (c.categoryId === catId) c.categoryId = null; });
+      if (finState.transactionFilters?.categoryId === catId) finState.transactionFilters.categoryId = 'all';
+      saveFinState();
+      render();
+      showToast('Categoría eliminada');
+    }
+
+    function renderCommitmentsView() {
+      const filter = finState.commitFilter || 'todos';
+      const tagFilter = finState.commitTagFilter || 'all';
+      const projectNames = new Map(CotaCore.getProjects().map(project => [project.id, project.name]));
+      const list = finState.commitments.filter(c =>
+        (filter === 'todos' || c.kind === filter) &&
+        (tagFilter === 'all' || CotaCore.normalizeTags(c.tags).includes(tagFilter))
+      );
+
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Vencimientos, recurrencias y soportes · Cota Finanzas</div>
+          <h1 class="hero-title">Facturas &amp; Suscripciones</h1>
+          <p class="hero-subtitle">Configura recurrencias, edita compromisos y elige con qué cuenta pagas cada vez.</p>
+        </section>
+
+        <div class="subtabs">
+          <button class="chip-btn ${filter === 'todos' ? 'active' : ''}" onclick="setCommitFilter('todos')">Todos</button>
+          <button class="chip-btn ${filter === 'factura' ? 'active' : ''}" onclick="setCommitFilter('factura')">Facturas</button>
+          <button class="chip-btn ${filter === 'suscripcion' ? 'active' : ''}" onclick="setCommitFilter('suscripcion')">Suscripciones</button>
+          <button class="chip-btn ${filter === 'recurrente' ? 'active' : ''}" onclick="setCommitFilter('recurrente')">Recurrentes</button>
+          <select aria-label="Filtrar compromisos por etiqueta" onchange="setCommitTagFilter(this.value)" style="width:auto;">
+            <option value="all" ${tagFilter === 'all' ? 'selected' : ''}>Todas las etiquetas</option>
+            ${CotaCore.getTags().map(tag => `<option value="${escapeHtml(tag)}" ${tagFilter === tag ? 'selected' : ''}>#${escapeHtml(tag)}</option>`).join('')}
+          </select>
+          <button class="btn-primary" style="margin-left:auto;padding:7px 14px;font-size:0.8rem;" onclick="openCommitModal()">+ Añadir</button>
+        </div>
+
+        ${list.length
+          ? list.map(cm => {
+              const dLeft = daysUntil(cm.dueDate);
+              const acc = finState.accounts.find(a => a.id === cm.accountId);
+              const cat = finState.categories.find(c => c.id === cm.categoryId);
+              const hasInv = Boolean(cm.invoiceCode || cm.invoiceImage);
+              const remaining = commitmentRemaining(cm);
+              const dueBadge = cm.paid
+                ? `<span class="pill cat">✓ Pagado</span>`
+                : (dLeft < 0
+                    ? `<span class="pill tax">Vencido hace ${Math.abs(dLeft)}d</span>`
+                    : (dLeft <= 5
+                        ? `<span class="pill due">${dLeft === 0 ? 'Vence hoy' : `Vence en ${dLeft}d`} (${escapeHtml(cm.dueDate)})</span>`
+                        : `<span class="pill">Vence ${escapeHtml(cm.dueDate)} (${dLeft}d)</span>`));
+              return `
+                <article class="item-card ${!cm.paid && dLeft <= 5 ? 'due-soon' : ''}">
+                  <div class="item-top">
+                    <div>
+                      <div style="font-weight:600;${cm.paid ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${escapeHtml(cm.title)}</div>
+                      <div class="meta-row">
+                        <span class="pill">${escapeHtml(cm.kind.toUpperCase())}</span>
+                        <span class="pill tax">↻ ${escapeHtml(formatRecurrenceLabel(cm.recurrence))}</span>
+                        ${cat ? `<span class="pill cat">${escapeHtml(cat.name)}</span>` : ''}
+                        ${cm.projectId && projectNames.has(cm.projectId) ? `<a class="pill link" href="./apps/productividad/?project=${encodeURIComponent(cm.projectId)}">Proyecto: ${escapeHtml(projectNames.get(cm.projectId))}</a>` : ''}
+                        ${CotaCore.normalizeTags(cm.tags).map(tag => `<span class="pill">${escapeHtml(tag)}</span>`).join('')}
+                        ${acc ? `<span class="pill acc">Ref. cuenta: ${escapeHtml(acc.name)}</span>` : ''}
+                        ${hasInv
+                          ? `<span class="pill link" onclick="openInvoiceViewer('${escapeHtml(cm.title)}', '${escapeHtml(cm.invoiceCode)}', '${escapeHtml(cm.invoiceImage)}', 'Vence: ${escapeHtml(cm.dueDate)}')">🧾 ${cm.invoiceCode ? escapeHtml(cm.invoiceCode) : 'Ver factura'}</span>`
+                          : ''
+                        }
+                        ${dueBadge}
+                      </div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div class="item-amount neg">${fmtMoney(remaining)}</div>
+                      ${remaining < Number(cm.amount) && remaining > 0 ? `<div style="font-size:0.72rem;color:var(--text-muted);">de ${fmtMoney(cm.amount)}</div>` : ''}
+                      <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap;">
+                        <button class="chip-btn" style="padding:4px 9px;" onclick="openEditCommitModal('${cm.id}')">✎ Editar</button>
+                        ${!cm.paid
+                          ? `<button class="chip-btn" style="padding:4px 9px;" onclick="openPayCommitmentModal('${cm.id}')">✓ Pagar</button>`
+                          : ''
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')
+          : `<div class="empty-state">No hay facturas, suscripciones o recurrentes en este filtro.</div>`
+        }
+      `;
+    }
+
+    function setCommitFilter(f) {
+      finState.commitFilter = f;
+      saveFinState();
+      render();
+    }
+
+    function setCommitTagFilter(tag) {
+      finState.commitTagFilter = tag;
+      saveFinState();
+      render();
+    }
+
+    function buildMonthlyComparisonRows(categoryId = 'all') {
+      const months = getAvailableMonths().slice().reverse();
+      return months.map(ym => {
+        const txs = finState.transactions.filter(t => (t.date || '').startsWith(ym));
+        const inc = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const exp = txs
+          .filter(t => t.type === 'expense' && (categoryId === 'all' || t.categoryId === categoryId))
+          .reduce((s, t) => s + t.amount, 0);
+        const net = inc - exp;
+        const savRate = inc > 0 ? Math.round((net / inc) * 100) : 0;
+        return { ym, label: formatMonthLabel(ym), inc, exp, net, savRate };
+      });
+    }
+
+    function renderMonthlySvgChart(rows, mode = 'both') {
+      if (!rows.length) return `<div class="empty-state">Sin datos mensuales para graficar.</div>`;
+      const maxVal = Math.max(1, ...rows.flatMap(r => mode === 'category' ? [r.exp] : [r.inc, r.exp]));
+      const barW = 22;
+      const gap = mode === 'category' ? 32 : 44;
+      const width = Math.max(320, rows.length * gap + 48);
+      const height = 165;
+      const baseY = 128;
+      const maxBarH = 92;
+
+      return `
+        <div style="overflow-x:auto;">
+          <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico comparativo mensual">
+            <line x1="16" y1="${baseY}" x2="${width - 12}" y2="${baseY}" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2" />
+            ${rows.map((r, i) => {
+              const x = 28 + i * gap;
+              if (mode === 'category') {
+                const h = Math.max(3, Math.round((r.exp / maxVal) * maxBarH));
+                return `
+                  <rect x="${x}" y="${baseY - h}" width="${barW}" height="${h}" rx="6" fill="#C15C39" />
+                  <text x="${x + barW / 2}" y="${baseY + 18}" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(r.label.split(' ')[0])}</text>
+                `;
+              }
+              const hInc = Math.max(2, Math.round((r.inc / maxVal) * maxBarH));
+              const hExp = Math.max(2, Math.round((r.exp / maxVal) * maxBarH));
+              return `
+                <rect x="${x - 11}" y="${baseY - hInc}" width="10" height="${hInc}" rx="4" fill="#4A634D" />
+                <rect x="${x + 1}" y="${baseY - hExp}" width="10" height="${hExp}" rx="4" fill="#C15C39" />
+                <text x="${x + 1}" y="${baseY + 18}" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(r.label.split(' ')[0])}</text>
+              `;
+            }).join('')}
+          </svg>
+        </div>
+      `;
+    }
+
+    function setAnalysisCategory(catId) {
+      finState.analysisCategoryId = catId;
+      saveFinState();
+      render();
+    }
+
+    function renderAnalysisView() {
+      const expCats = finState.categories.filter(c => c.type === 'expense');
+      const selectedCatId = finState.analysisCategoryId || 'all';
+      const selectedCat = expCats.find(c => c.id === selectedCatId);
+
+      const monthFiltered = getFilteredTransactions().filter(t => t.type === 'expense');
+      const scopedExpenses = selectedCatId === 'all'
+        ? monthFiltered
+        : monthFiltered.filter(t => t.categoryId === selectedCatId);
+
+      const totalScopedExp = scopedExpenses.reduce((s, t) => s + t.amount, 0);
+      const totalAllMonthExp = Math.max(1, monthFiltered.reduce((s, t) => s + t.amount, 0));
+      const sharePct = Math.round((totalScopedExp / totalAllMonthExp) * 100);
+      const hourCost = Number(finState.dailyHourCost) || 35000;
+
+      const compRows = buildMonthlyComparisonRows(selectedCatId);
+
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Gráficos, categorías y contraste mensual · Cota Finanzas</div>
+          <h1 class="hero-title">Análisis de Gastos</h1>
+          <p class="hero-subtitle">Filtra por categoría y mes, visualiza gráficos claros y contrasta un mes frente a los demás.</p>
+        </section>
+
+        ${renderMonthFilterBar()}
+
+        <div class="subtabs">
+          <span style="font-size:0.75rem;color:var(--text-muted);font-family:var(--font-mono);">CATEGORÍA:</span>
+          <button class="chip-btn ${selectedCatId === 'all' ? 'active' : ''}" onclick="setAnalysisCategory('all')">Todas</button>
+          ${expCats.map(c => `
+            <button class="chip-btn ${selectedCatId === c.id ? 'active' : ''}" onclick="setAnalysisCategory('${c.id}')">${escapeHtml(c.name)}</button>
+          `).join('')}
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Gasto filtrado</div>
+            <div class="kpi-val" style="color:var(--accent-primary);">${fmtMoney(totalScopedExp)}</div>
+            <div class="kpi-sub">${selectedCat ? escapeHtml(selectedCat.name) : 'Todas las categorías'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Peso en el mes</div>
+            <div class="kpi-val">${sharePct}%</div>
+            <div class="kpi-sub">${escapeHtml(formatMonthLabel(finState.monthFilter))}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Horas equivalentes</div>
+            <div class="kpi-val">~${(totalScopedExp / hourCost).toFixed(1)}h</div>
+            <div class="kpi-sub">A ${fmtMoney(hourCost)}/h</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Movimientos</div>
+            <div class="kpi-val">${scopedExpenses.length}</div>
+            <div class="kpi-sub">Gastos en selección</div>
+          </div>
+        </div>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◩</span>
+              <h2 class="section-title">Gráfico de evolución mensual (${selectedCat ? escapeHtml(selectedCat.name) : 'Ingresos vs Gastos'})</h2>
+            </div>
+          </div>
+          <div class="surface-card">
+            <div class="chart-legend">
+              ${selectedCat
+                ? `<span><span class="legend-dot" style="background:#C15C39;"></span>Gasto en ${escapeHtml(selectedCat.name)} por mes</span>`
+                : `<span><span class="legend-dot" style="background:#4A634D;"></span>Ingresos mensuales</span><span><span class="legend-dot" style="background:#C15C39;"></span>Gastos mensuales</span>`
+              }
+            </div>
+            ${renderMonthlySvgChart(compRows, selectedCat ? 'category' : 'both')}
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◔</span>
+              <h2 class="section-title">Distribución por categoría · ${escapeHtml(formatMonthLabel(finState.monthFilter))}</h2>
+            </div>
+          </div>
+          <div class="surface-card">
+            ${expCats.map(cat => {
+              const spent = monthFiltered.filter(t => t.categoryId === cat.id).reduce((s, t) => s + t.amount, 0);
+              const pct = Math.round((spent / totalAllMonthExp) * 100);
+              const hrs = (spent / hourCost).toFixed(1);
+              return `
+                <div class="bar-row">
+                  <div class="bar-label-line">
+                    <strong>${escapeHtml(cat.name)}</strong>
+                    <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);">
+                      ${fmtMoney(spent)} (${pct}%) · ~${hrs}h
+                    </span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill ${selectedCatId === cat.id ? 'over' : ''}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">⇄</span>
+              <h2 class="section-title">Tabla comparativa mes a mes</h2>
+            </div>
+          </div>
+          <div class="surface-card" style="overflow-x:auto;">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Mes</th>
+                  <th>Ingresos</th>
+                  <th>${selectedCat ? escapeHtml(selectedCat.name) : 'Gastos'}</th>
+                  <th>Balance</th>
+                  <th>Ahorro</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${compRows.slice().reverse().map(r => `
+                  <tr>
+                    <td><strong>${escapeHtml(r.label)}</strong></td>
+                    <td style="color:var(--accent-secondary);">${fmtMoney(r.inc)}</td>
+                    <td style="color:var(--accent-primary);">${fmtMoney(r.exp)}</td>
+                    <td style="color:${r.net >= 0 ? 'var(--accent-secondary)' : 'var(--accent-primary)'};">${fmtMoney(r.net)}</td>
+                    <td>${r.savRate}%</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTaxAndSimView() {
+      const monthTx = getFilteredTransactions();
+      const m = getMetrics(monthTx);
+      const hourCost = Number(finState.dailyHourCost) || 35000;
+
+      const extraExp = Number(finState.simExtraExpense) || 0;
+      const extraInc = Number(finState.simExtraIncome) || 0;
+      const simBudgetPct = m.totalBudget ? Math.min(100, Math.round(((m.expenses + extraExp) / m.totalBudget) * 100)) : 0;
+      const simSlack = m.realSlack - extraExp + extraInc;
+      const simBudgetSummary = m.totalBudget
+        ? `${simBudgetPct}% (${fmtMoney(m.expenses + extraExp)} / ${fmtMoney(m.totalBudget)})`
+        : `Sin tope definido · ${fmtMoney(m.expenses + extraExp)} en gastos`;
+
+      const taxIncomes = finState.transactions.filter(t => t.taxTag === 'ingreso_ordinario').reduce((s, t) => s + t.amount, 0);
+      const taxCosts = finState.transactions.filter(t => t.taxTag === 'costo_deducible').reduce((s, t) => s + t.amount, 0);
+      const taxSupports = finState.transactions.filter(t => t.taxTag === 'soporte_deduccion').reduce((s, t) => s + t.amount, 0);
+      const invoicedCount = finState.transactions.filter(t => t.invoice || t.invoiceImage).length;
+
+      return `
+        <section class="hero-header">
+          <div class="hero-eyebrow">Simulador y preparación fiscal · Cota Finanzas</div>
+          <h1 class="hero-title">Renta &amp; Simulador</h1>
+          <p class="hero-subtitle">Simula el impacto de un gasto o ingreso extra y organiza tus soportes para declaración de renta.</p>
+        </section>
+
+        ${renderMonthFilterBar()}
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◔</span>
+              <h2 class="section-title">Simulador de impacto en presupuesto y holgura</h2>
+            </div>
+            <span class="section-badge">Simulación · ${escapeHtml(formatMonthLabel(finState.monthFilter))}</span>
+          </div>
+          <div class="surface-card">
+            <div class="grid-2" style="margin-bottom:12px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="simExpInput">Gasto adicional proyectado ($)</label>
+                <input type="number" id="simExpInput" value="${extraExp}" min="0" step="50000" oninput="updateSimulator()" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="simIncInput">Ingreso extra proyectado ($)</label>
+                <input type="number" id="simIncInput" value="${extraInc}" min="0" step="50000" oninput="updateSimulator()" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:6px;">
+              <span>Uso simulado del presupuesto total:</span>
+              <strong id="simBudgetSummary" style="font-family:var(--font-mono);">${simBudgetSummary}</strong>
+            </div>
+            <div class="progress-track" style="margin-bottom:10px;">
+              <div id="simBudgetProgress" class="progress-fill ${simBudgetPct >= 100 ? 'over' : (simBudgetPct >= 80 ? 'warn' : '')}" style="width:${simBudgetPct}%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;">
+              <span>Holgura real tras simulación:</span>
+              <strong id="simSlackValue" style="font-family:var(--font-mono);color:${simSlack >= 0 ? 'var(--accent-secondary)' : 'var(--accent-primary)'};">${fmtMoney(simSlack)}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">✦</span>
+              <h2 class="section-title">Valor hora de referencia</h2>
+            </div>
+            <span class="section-badge">Hora: ${fmtMoney(hourCost)}</span>
+          </div>
+          <div class="surface-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:var(--text-secondary);">Ajusta el valor de tu hora para convertir gastos en horas de trabajo:</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="number" id="hourCostInput" value="${hourCost}" step="5000" min="5000" style="width:130px;padding:6px 10px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-surface-elevated);color:var(--text-primary);font-family:var(--font-mono);font-size:0.82rem;" />
+                <button class="chip-btn" onclick="updateHourCost()">Actualizar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">▤</span>
+              <h2 class="section-title">Vista para Declaración de Renta</h2>
+            </div>
+            <span class="section-badge">${invoicedCount} con factura/soporte</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Ingresos clasificados</div>
+              <div class="kpi-val" style="color:var(--accent-secondary);">${fmtMoney(taxIncomes)}</div>
+              <div class="kpi-sub">Ingreso ordinario</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Costos / gastos</div>
+              <div class="kpi-val" style="color:var(--accent-primary);">${fmtMoney(taxCosts)}</div>
+              <div class="kpi-sub">Documentados</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Soportes / deducciones</div>
+              <div class="kpi-val">${fmtMoney(taxSupports)}</div>
+              <div class="kpi-sub">Revisión contable</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Facturas / soportes</div>
+              <div class="kpi-val">${invoicedCount}</div>
+              <div class="kpi-sub">Con código o imagen</div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div style="font-weight:600;margin-bottom:8px;">Checklist de preparación de renta</div>
+            ${finState.taxChecklist.map(item => `
+              <label style="display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--border-subtle);cursor:pointer;font-size:0.86rem;">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTaxItem('${item.id}')" />
+                <span style="${item.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${escapeHtml(item.label)}</span>
+              </label>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function updateSimulator() {
+      finState.simExtraExpense = Math.max(0, Number(document.getElementById('simExpInput')?.value) || 0);
+      finState.simExtraIncome = Math.max(0, Number(document.getElementById('simIncInput')?.value) || 0);
+      saveFinState();
+      const m = getMetrics(getFilteredTransactions());
+      const expenses = m.expenses + finState.simExtraExpense;
+      const pct = m.totalBudget ? Math.min(100, Math.round((expenses / m.totalBudget) * 100)) : 0;
+      const slack = m.realSlack - finState.simExtraExpense + finState.simExtraIncome;
+      const summary = document.getElementById('simBudgetSummary');
+      const progress = document.getElementById('simBudgetProgress');
+      const slackValue = document.getElementById('simSlackValue');
+      if (!summary || !progress || !slackValue) return;
+      summary.textContent = m.totalBudget
+        ? `${pct}% (${fmtMoney(expenses)} / ${fmtMoney(m.totalBudget)})`
+        : `Sin tope definido · ${fmtMoney(expenses)} en gastos`;
+      progress.style.width = `${pct}%`;
+      progress.classList.toggle('over', pct >= 100);
+      progress.classList.toggle('warn', pct >= 80 && pct < 100);
+      slackValue.textContent = fmtMoney(slack);
+      slackValue.style.color = slack >= 0 ? 'var(--accent-secondary)' : 'var(--accent-primary)';
+    }
+
+    function updateHourCost() {
+      const v = Number(document.getElementById('hourCostInput')?.value);
+      if (v > 0) {
+        finState.dailyHourCost = v;
+        saveFinState();
+        render();
+        showToast('Valor hora actualizado');
+      }
+    }
+
+    function toggleTaxItem(id) {
+      const it = finState.taxChecklist.find(x => x.id === id);
+      if (!it) return;
+      it.done = !it.done;
+      saveFinState();
+      render();
+    }
+
+    function checkFinanceReminders() {
+      const m = getMetrics(finState.transactions);
+      const todayKey = todayStr();
+      const missingToday = m.todayExpenses.length === 0 && m.todayIncomes.length === 0;
+      const dueNow = finState.commitments.filter(c => !c.paid && daysUntil(c.dueDate) <= 1);
+
+      if (missingToday) {
+        const k = `missing-${todayKey}`;
+        if (!finState.firedNotifications.includes(k)) {
+          finState.firedNotifications.push(k);
+          saveFinState();
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Cota Finanzas · Sin registro hoy', {
+              body: 'Aún no has registrado gastos o ingresos hoy. Toca para anotarlos en segundos.'
+            });
+          }
+        }
+      }
+
+      dueNow.forEach(cm => {
+        const k = `due-${cm.id}-${cm.dueDate}`;
+        if (!finState.firedNotifications.includes(k)) {
+          finState.firedNotifications.push(k);
+          saveFinState();
+          showToast(`🔔 Vence pronto: ${cm.title} (${fmtMoney(commitmentRemaining(cm))})`);
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Cota Finanzas · Vencimiento próximo', {
+              body: `${cm.title} · ${fmtMoney(commitmentRemaining(cm))} (${cm.dueDate})`
+            });
+          }
+        }
+      });
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === finState.activeTab);
+      });
+      const el = document.getElementById('viewContainer');
+      if (finState.activeTab === 'flujo') el.innerHTML = renderFlujoView();
+      else if (finState.activeTab === 'presupuesto') el.innerHTML = renderBudgetView();
+      else if (finState.activeTab === 'compromisos') el.innerHTML = renderCommitmentsView();
+      else if (finState.activeTab === 'analisis') el.innerHTML = renderAnalysisView();
+      else el.innerHTML = renderTaxAndSimView();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        finState.activeTab = btn.dataset.tab;
+        saveFinState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    applyTheme();
+    updateNotifyLabel();
+    render();
+    checkFinanceReminders();
+    setInterval(checkFinanceReminders, 60000);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .catch(error => console.error('No se pudo registrar el service worker de Cota:', error));
+      });
+    }
+  </script>
+</body>
+</html>

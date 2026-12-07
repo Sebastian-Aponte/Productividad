@@ -1,0 +1,4 @@
+cota-respaldo-*.json
+bitacora-biblia-*.json
+apps/raiz-source/node_modules/
+apps/raiz-source/dist/
