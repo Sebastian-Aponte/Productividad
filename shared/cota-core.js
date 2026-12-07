@@ -4,6 +4,19 @@
   const WORKSPACE_KEY = 'cota_workspace_v1';
   const TASKS_KEY = 'cota_pwa_state_v2';
   const FINANCE_KEYS = ['cota_finanzas_v6', 'cota_finanzas_v5', 'cota_finanzas_v4', 'cota_finanzas_v3', 'cota_finanzas_v2', 'cota_finanzas_v1'];
+  const BACKUP_FORMAT = 'cota-full-backup';
+  const BACKUP_STORAGE_KEYS = [
+    TASKS_KEY,
+    'cota_pwa_state_v1',
+    ...FINANCE_KEYS,
+    WORKSPACE_KEY,
+    'raiz-study-notes-v1',
+    'raiz-cota-migration-v1',
+    'miBitacora_historial',
+    'miBitacora_etiquetas',
+    'miBitacora_tema',
+    'miBitacora_archivo_legado'
+  ];
   const DEFAULT_TAGS = ['fe', 'hogar', 'familia', 'trabajo', 'finanzas', 'aprendizaje', 'creatividad', 'salud'];
   const AREAS = [
     { id: 'fe', label: 'Fe y espiritualidad' },
@@ -184,6 +197,96 @@
     saveWorkspace(workspace);
   }
 
+  function createFullBackup() {
+    const storage = {};
+    BACKUP_STORAGE_KEYS.forEach(key => {
+      storage[key] = localStorage.getItem(key);
+    });
+    return {
+      format: BACKUP_FORMAT,
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      storage
+    };
+  }
+
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function isValidBackupValue(key, rawValue) {
+    if (rawValue === null) return true;
+    if (typeof rawValue !== 'string') return false;
+    if (key === 'miBitacora_tema' || key === 'raiz-cota-migration-v1') return rawValue.length <= 100;
+
+    let value;
+    try {
+      value = JSON.parse(rawValue);
+    } catch {
+      return false;
+    }
+
+    if (key === TASKS_KEY || key === 'cota_pwa_state_v1') {
+      return isPlainObject(value) && Array.isArray(value.tasks);
+    }
+    if (FINANCE_KEYS.includes(key)) {
+      return isPlainObject(value) && Array.isArray(value.transactions);
+    }
+    if (key === WORKSPACE_KEY) {
+      return isPlainObject(value) && Array.isArray(value.notes) && Array.isArray(value.studies) &&
+        (value.tags === undefined || Array.isArray(value.tags));
+    }
+    if (key === 'raiz-study-notes-v1') return isPlainObject(value);
+    if (key === 'miBitacora_historial' || key === 'miBitacora_etiquetas') return Array.isArray(value);
+    if (key === 'miBitacora_archivo_legado') {
+      return isPlainObject(value) && value.version === 1 &&
+        Array.isArray(value.registros) && Array.isArray(value.etiquetas);
+    }
+    return false;
+  }
+
+  function restoreFullBackup(backup) {
+    if (!isPlainObject(backup) || backup.format !== BACKUP_FORMAT || backup.version !== 1 || !isPlainObject(backup.storage)) {
+      throw new Error('El archivo no es un respaldo completo válido de Cota.');
+    }
+
+    const storage = backup.storage;
+    const providedKeys = Object.keys(storage);
+    if (providedKeys.length !== BACKUP_STORAGE_KEYS.length ||
+        BACKUP_STORAGE_KEYS.some(key => !Object.prototype.hasOwnProperty.call(storage, key))) {
+      throw new Error('El respaldo no contiene todas las colecciones esperadas de Cota.');
+    }
+    BACKUP_STORAGE_KEYS.forEach(key => {
+      if (!isValidBackupValue(key, storage[key])) {
+        throw new Error(`El respaldo contiene datos no válidos para "${key}".`);
+      }
+    });
+
+    const previousStorage = {};
+    BACKUP_STORAGE_KEYS.forEach(key => {
+      previousStorage[key] = localStorage.getItem(key);
+    });
+
+    try {
+      BACKUP_STORAGE_KEYS.forEach(key => {
+        if (storage[key] === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, storage[key]);
+      });
+    } catch (error) {
+      try {
+        BACKUP_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
+        BACKUP_STORAGE_KEYS.forEach(key => {
+          if (previousStorage[key] !== null) localStorage.setItem(key, previousStorage[key]);
+        });
+      } catch (rollbackError) {
+        throw new Error(`Falló la importación (${error.message}) y no se pudo restaurar el estado anterior (${rollbackError.message}).`);
+      }
+      throw new Error(`No se pudo restaurar el respaldo: ${error.message}`);
+    }
+
+    global.dispatchEvent(new CustomEvent('cota:workspace-updated'));
+  }
+
   global.CotaCore = Object.freeze({
     areas: AREAS,
     projectTemplates: PROJECT_TEMPLATES,
@@ -204,6 +307,8 @@
     getFinanceState,
     getTags,
     rememberTags,
+    createFullBackup,
+    restoreFullBackup,
     getProjectTemplate: id => PROJECT_TEMPLATES.find(template => template.id === id) || PROJECT_TEMPLATES[0],
     getNoteTemplate: id => NOTE_TEMPLATES.find(template => template.id === id) || NOTE_TEMPLATES[0],
     getStudyTemplate: id => STUDY_TEMPLATES.find(template => template.id === id) || STUDY_TEMPLATES[0]

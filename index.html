@@ -160,6 +160,12 @@
     .radar-label { display:block; margin-top:4px; color:var(--muted); font-size:.76rem; }
     .quick-capture { display:flex; gap:8px; margin-top:14px; }
     .quick-capture input { min-width:0; flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font:inherit; }
+    .backup-panel > p { max-width:760px; color:var(--muted); line-height:1.6; }
+    .backup-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .backup-actions button { padding:10px 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; }
+    .backup-actions button:hover, .backup-actions button:focus-visible { border-color:var(--accent); outline-color:var(--accent); }
+    .backup-actions .primary { border-color:var(--accent); background:var(--accent); color:#fff; }
+    .backup-status { min-height:1.3em; margin:10px 0 0; color:var(--muted); font-size:.84rem; }
 
     footer { margin-top: 34px; color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
 
@@ -237,9 +243,21 @@
           <span class="app-link">Abrir Selah <span aria-hidden="true">→</span></span>
         </a>
       </section>
+
+      <section class="radar backup-panel" aria-labelledby="backup-title">
+        <h2 id="backup-title">Respaldo completo</h2>
+        <p>Descarga un único archivo JSON con los datos locales de Productividad, Finanzas, Notas y estudios, Raíz y Selah. Guárdalo en tu Drive privado y, en otro dispositivo, descárgalo e impórtalo aquí. El archivo no está cifrado: mantenlo privado.</p>
+        <p>Importar reemplaza los datos de Cota guardados en este navegador. Descarga primero un respaldo de este dispositivo si necesitas conservarlos.</p>
+        <div class="backup-actions">
+          <button class="primary" id="downloadFullBackup" type="button">Descargar respaldo completo</button>
+          <button id="selectFullBackup" type="button">Importar respaldo JSON</button>
+          <input id="fullBackupFile" type="file" accept=".json,application/json" hidden />
+        </div>
+        <p class="backup-status" id="fullBackupStatus" role="status" aria-live="polite"></p>
+      </section>
     </main>
 
-    <footer>Los datos se guardan en este navegador. Notas, estudios, tareas y finanzas pueden relacionarse mediante proyectos y etiquetas; exporta respaldos periódicos. Selah mantiene su bitácora espiritual local y separada.</footer>
+    <footer>Los datos se guardan en este navegador. Notas, estudios, tareas y finanzas pueden relacionarse mediante proyectos y etiquetas. Selah mantiene su bitácora espiritual local y separada.</footer>
   </div>
   <script src="./shared/cota-core.js"></script>
   <script>
@@ -266,6 +284,56 @@
       ];
       document.getElementById('radarSummary').innerHTML = items.map(item => `<div class="radar-item"><span class="radar-value">${item.value}</span><span class="radar-label">${item.label}</span></div>`).join('');
     }
+
+    function setFullBackupStatus(message) {
+      document.getElementById('fullBackupStatus').textContent = message;
+    }
+
+    document.getElementById('downloadFullBackup').addEventListener('click', () => {
+      try {
+        const backup = CotaCore.createFullBackup();
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `cota-respaldo-completo-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setFullBackupStatus('Respaldo descargado. Guárdalo en tu Drive privado.');
+      } catch (error) {
+        setFullBackupStatus(`No se pudo crear el respaldo: ${error.message}`);
+      }
+    });
+
+    const fullBackupFile = document.getElementById('fullBackupFile');
+    document.getElementById('selectFullBackup').addEventListener('click', () => fullBackupFile.click());
+    fullBackupFile.addEventListener('change', event => {
+      const file = event.currentTarget.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onerror = () => {
+        setFullBackupStatus('No se pudo leer el archivo seleccionado.');
+        fullBackupFile.value = '';
+      };
+      reader.onload = () => {
+        try {
+          const backup = JSON.parse(String(reader.result || ''));
+          const confirmed = window.confirm('Importar reemplazará los datos locales de Cota en este dispositivo. ¿Quieres continuar?');
+          if (!confirmed) return;
+          CotaCore.restoreFullBackup(backup);
+          renderRadar();
+          setFullBackupStatus('Respaldo restaurado. Cierra y vuelve a abrir otras apps que estuvieran abiertas.');
+        } catch (error) {
+          setFullBackupStatus(`No se pudo importar el respaldo: ${error.message}`);
+        } finally {
+          fullBackupFile.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
 
     document.getElementById('quickCaptureForm').addEventListener('submit', event => {
       event.preventDefault();

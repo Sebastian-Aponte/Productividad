@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cota-shell-v5';
+const CACHE_NAME = 'cota-shell-v7';
 const APP_SHELL = [
   new URL('./', self.location).href,
   new URL('./index.html', self.location).href,

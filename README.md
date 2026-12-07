@@ -38,6 +38,12 @@ Las rutas de las apps se resuelven desde la raíz del sitio, así que también f
 
 El icono de pestaña está en `favicon.svg`. El manifiesto y el service worker cargan el panel, las aplicaciones estáticas y la entrada de Raíz; el service worker propio de Raíz precarga también el corpus bíblico. Los datos se guardan en el almacenamiento local de este navegador y no se sincronizan entre dispositivos.
 
+Para preparar el uso sin conexión, abre primero el panel desde HTTPS o `localhost` mientras tengas conexión. Abre también Raíz en línea al menos una vez para que su service worker instale y precargue la Biblia. Selah usa recursos externos y no garantiza todas sus funciones offline.
+
+## Respaldo entre dispositivos
+
+Desde el panel, **Descargar respaldo completo** genera un único JSON con las colecciones locales de Productividad, Finanzas, Notas y estudios, Raíz y Selah. Guarda el archivo en tu Drive privado; en otro dispositivo, descárgalo y usa **Importar respaldo JSON** desde el panel. La importación valida el formato y reemplaza los datos locales de Cota de ese navegador; no combina cambios hechos en dos dispositivos. Descarga un respaldo del dispositivo de destino antes de importar si quieres conservar sus datos. El JSON no está cifrado y puede contener información personal: no lo compartas y mantenlo en una carpeta privada.
+
 ## Planificación y revisión
 
 Las tareas admiten una fecha límite y repetición diaria o semanal desde su ficha. Al completar una tarea recurrente, Cota crea la siguiente ocurrencia; las tareas programadas para una fecha futura aparecen en Pendientes hasta que llegue su día. Las tareas abiertas se trasladan automáticamente a Hoy al pasar su fecha planificada, y las fechas límite vencidas quedan señaladas.
