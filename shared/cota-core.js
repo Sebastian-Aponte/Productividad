@@ -28,14 +28,6 @@
     { id: 'creatividad', label: 'Creatividad' },
     { id: 'salud', label: 'Salud y energía' }
   ];
-  const PROJECT_TEMPLATES = [
-    { id: 'general', label: 'Proyecto general', area: '', tags: [], tasks: [] },
-    { id: 'hogar', label: 'Hogar y mantenimiento', area: 'hogar', tags: ['hogar'], tasks: ['Definir reparación o mejora y resultado esperado', 'Revisar materiales y presupuesto', 'Programar fecha y responsables', 'Registrar resultado y próximo mantenimiento'] },
-    { id: 'evento', label: 'Evento o encuentro', area: 'familia', tags: ['evento'], tasks: ['Definir propósito, fecha y asistentes', 'Confirmar lugar, proveedores y presupuesto', 'Preparar agenda y lista de materiales', 'Revisar logística el día anterior', 'Cerrar pendientes y registrar aprendizajes'] },
-    { id: 'editorial', label: 'Contenido editorial', area: 'creatividad', tags: ['editorial'], tasks: ['Definir audiencia y mensaje central', 'Crear esquema o guion', 'Preparar borrador y recursos', 'Revisar y publicar', 'Registrar resultado y siguiente idea'] },
-    { id: 'estudio', label: 'Estudio y aprendizaje', area: 'aprendizaje', tags: ['estudio'], tasks: ['Definir pregunta de estudio', 'Reunir fuentes confiables', 'Sintetizar hallazgos', 'Registrar aplicación o siguiente paso'] },
-    { id: 'biblico', label: 'Estudio bíblico', area: 'fe', tags: ['fe', 'estudio-biblico'], tasks: ['Delimitar pasaje y contexto', 'Registrar observaciones del texto', 'Contrastar interpretación y fuentes', 'Escribir aplicación y preguntas abiertas'] }
-  ];
   const NOTE_TEMPLATES = [
     { id: 'rapida', label: 'Nota rápida', body: '' },
     { id: 'lectura', label: 'Lectura', body: 'Idea principal:\n\nIdeas clave:\n\nPreguntas o conexiones:\n\n' },
@@ -289,7 +281,6 @@
 
   global.CotaCore = Object.freeze({
     areas: AREAS,
-    projectTemplates: PROJECT_TEMPLATES,
     noteTemplates: NOTE_TEMPLATES,
     studyTemplates: STUDY_TEMPLATES,
     createId,
@@ -309,7 +300,6 @@
     rememberTags,
     createFullBackup,
     restoreFullBackup,
-    getProjectTemplate: id => PROJECT_TEMPLATES.find(template => template.id === id) || PROJECT_TEMPLATES[0],
     getNoteTemplate: id => NOTE_TEMPLATES.find(template => template.id === id) || NOTE_TEMPLATES[0],
     getStudyTemplate: id => STUDY_TEMPLATES.find(template => template.id === id) || STUDY_TEMPLATES[0]
   });

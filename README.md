@@ -17,7 +17,7 @@ Centro de mando local para productividad, conocimiento, finanzas y vida espiritu
 
 Las páginas de `apps/` usan `index.html`; las rutas de navegación son cortas y coherentes, por ejemplo `apps/finanzas/`. Las rutas antiguas con nombres de archivo `.html` ya no se mantienen.
 
-El inicio reúne un radar de tareas, compromisos, notas por ordenar y estudios en curso, además de captura rápida hacia la bandeja de notas. Las etiquetas y vínculos de proyecto permiten conectar notas, estudios, tareas y finanzas; las plantillas de proyecto cubren hogar/mantenimiento, eventos, contenido, aprendizaje y estudio bíblico. Selah mantiene su bitácora espiritual local y separada de las demás aplicaciones.
+El inicio reúne un radar de tareas, compromisos, notas por ordenar y estudios en curso, además de captura rápida hacia la bandeja de notas. Las etiquetas y vínculos de proyecto permiten conectar notas, estudios, tareas y finanzas. Cada proyecto se organiza por contexto, alineación y plazo, resultado esperado y seguimiento; sus hitos se pueden planificar desde las vistas de tareas. Selah mantiene su bitácora espiritual local y separada de las demás aplicaciones.
 
 Selah importa los respaldos existentes `bitacora-biblia` v1. Los respaldos nuevos son v2 e incluyen el archivo histórico de lecturas, promesas, Rhema y sus etiquetas anteriores.
 Selah guarda los datos solo en el navegador; sus bibliotecas de interfaz todavía se cargan desde CDN, por lo que su funcionamiento completo sin conexión no está garantizado.
@@ -46,7 +46,11 @@ Desde el panel, **Descargar respaldo completo** genera un único JSON con las co
 
 ## Planificación y revisión
 
+En un proyecto, los **objetivos clave** son resultados medibles: al crearlo puedes escribir uno por línea como `Capítulos estudiados | 5`. En la ficha usa **+ Añadir objetivo**, registra el avance con **+1** y edita el nombre, avance o meta cuando cambien. Al alcanzar la meta, el contador se detiene. Los **hitos** son acciones concretas para lograr esos resultados; se pueden completar y programar para la semana, Hoy o Mañana. Desde la ficha también puedes editar los datos del proyecto sin perder sus objetivos, avances ni hitos.
+
 Las tareas admiten una fecha límite y repetición diaria o semanal desde su ficha. Al completar una tarea recurrente, Cota crea la siguiente ocurrencia; las tareas programadas para una fecha futura aparecen en Pendientes hasta que llegue su día. Las tareas abiertas se trasladan automáticamente a Hoy al pasar su fecha planificada, y las fechas límite vencidas quedan señaladas.
+
+Los compromisos financieros sin pagar también aparecen como recordatorios en Pendientes y, por su fecha de vencimiento, en Hoy, Mañana y Semana. Desde el recordatorio se abre el compromiso exacto en Finanzas para registrar un pago o abono; al quedar pagado desaparece de las tareas y, si es recurrente, aparece su siguiente vencimiento.
 
 La sección **Horizonte → Revisión semanal** muestra las tareas abiertas, los vencimientos y los avances de la semana para mantenerlas, reprogramarlas o descartarlas. La revisión semanal registra cuándo se completaron las tareas y los hitos.
 

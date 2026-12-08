@@ -434,6 +434,12 @@
       background: linear-gradient(90deg, var(--amber-soft), var(--bg-surface-elevated) 38%);
     }
 
+    .item-card.linked-commitment-focus {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+      scroll-margin: 18px;
+    }
+
     .item-top {
       display: flex;
       justify-content: space-between;
@@ -1411,6 +1417,13 @@
     };
 
     let finState = loadFinState();
+    const financeUrlParams = new URLSearchParams(window.location.search);
+    const linkedCommitmentId = financeUrlParams.get('commitment');
+    if (financeUrlParams.get('tab') === 'compromisos') {
+      finState.activeTab = 'compromisos';
+      finState.commitFilter = 'todos';
+      finState.commitTagFilter = 'all';
+    }
     let pendingTxInvoiceDataUrl = '';
 
     function loadFinState() {
@@ -2698,7 +2711,7 @@
                         ? `<span class="pill due">${dLeft === 0 ? 'Vence hoy' : `Vence en ${dLeft}d`} (${escapeHtml(cm.dueDate)})</span>`
                         : `<span class="pill">Vence ${escapeHtml(cm.dueDate)} (${dLeft}d)</span>`));
               return `
-                <article class="item-card ${!cm.paid && dLeft <= 5 ? 'due-soon' : ''}">
+                <article class="item-card ${!cm.paid && dLeft <= 5 ? 'due-soon' : ''}" id="commitment-${escapeHtml(cm.id)}">
                   <div class="item-top">
                     <div>
                       <div style="font-weight:600;${cm.paid ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${escapeHtml(cm.title)}</div>
@@ -3151,6 +3164,13 @@
       else if (finState.activeTab === 'compromisos') el.innerHTML = renderCommitmentsView();
       else if (finState.activeTab === 'analisis') el.innerHTML = renderAnalysisView();
       else el.innerHTML = renderTaxAndSimView();
+      if (finState.activeTab === 'compromisos' && linkedCommitmentId) {
+        const linkedCommitment = document.getElementById(`commitment-${linkedCommitmentId}`);
+        if (linkedCommitment) {
+          linkedCommitment.classList.add('linked-commitment-focus');
+          linkedCommitment.scrollIntoView({ block: 'center' });
+        }
+      }
     }
 
     document.querySelectorAll('.nav-item').forEach(btn => {

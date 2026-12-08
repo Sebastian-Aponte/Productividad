@@ -696,6 +696,39 @@
       font-size: 0.84rem;
     }
 
+    .finance-reminder-card {
+      padding: 13px 15px;
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--amber-text);
+      border-radius: var(--radius-card);
+      background: var(--bg-surface-elevated);
+      box-shadow: var(--shadow-card);
+    }
+
+    .finance-reminder-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .finance-reminder-title {
+      min-width: 0;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .finance-reminder-link {
+      display: inline-flex;
+      margin-top: 10px;
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .finance-reminder-link:hover { text-decoration: underline; }
+
     /* Info Tooltip Trigger & Box inside SMART Form */
     .label-row {
       display: flex;
@@ -867,6 +900,62 @@
       font-family: var(--font-serif);
       font-size: 1.3rem;
       margin: 0;
+    }
+
+    .project-form-intro {
+      margin: -4px 0 16px;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+    }
+
+    .project-form-section-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 18px 0 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .project-form-intro + .project-form-section-heading {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .project-form-section-heading > span {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .project-form-section-heading h4 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+    }
+
+    .project-form-section-heading p {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .project-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0 10px;
+    }
+
+    @media (min-width: 520px) {
+      .project-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .field {
@@ -1127,6 +1216,35 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="keyResultModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="keyResultModalTitle">Nuevo objetivo clave</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('keyResultModal')">✕</button>
+      </div>
+      <form id="keyResultForm">
+        <input type="hidden" id="keyResultProjectId" />
+        <input type="hidden" id="keyResultId" />
+        <p class="project-form-intro">Un objetivo clave mide un resultado. Define qué vas a contar y cuál es la meta; el avance actual se conserva cuando lo editas.</p>
+        <div class="field">
+          <label for="keyResultLabel">Resultado que quieres medir</label>
+          <input type="text" id="keyResultLabel" required placeholder="Ej. Capítulos estudiados" />
+        </div>
+        <div class="project-form-grid">
+          <div class="field">
+            <label for="keyResultCurrent">Avance actual</label>
+            <input type="number" id="keyResultCurrent" min="0" step="1" required />
+          </div>
+          <div class="field">
+            <label for="keyResultTarget">Meta</label>
+            <input type="number" id="keyResultTarget" min="1" step="1" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;" id="keyResultSubmit">Guardar objetivo</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Compass ("¿Qué hago ahora?") Modal -->
   <div class="modal-backdrop" id="compassModal">
     <div class="modal-sheet">
@@ -1173,10 +1291,16 @@
   <div class="modal-backdrop" id="projectModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 class="modal-title">Nuevo Proyecto SMART</h3>
+        <h3 class="modal-title" id="projectModalTitle">Nuevo proyecto</h3>
         <button class="icon-btn" onclick="closeModal('projectModal')">✕</button>
       </div>
       <form id="projectForm">
+        <input type="hidden" id="projectId" />
+        <p class="project-form-intro">Define el resultado que buscas, cómo sabrás que avanzas y qué acciones lo harán posible.</p>
+        <div class="project-form-section-heading">
+          <span aria-hidden="true">01</span>
+          <div><h4>Contexto</h4><p>Identifica el proyecto y relaciónalo con tus prioridades.</p></div>
+        </div>
         <div class="field">
           <div class="label-row">
             <label for="projName">Nombre del proyecto</label>
@@ -1188,19 +1312,7 @@
           <input type="text" id="projName" required placeholder="Ej. Lanzar nueva línea de temporada" />
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="field">
-            <label for="projTemplate">Plantilla de proyecto</label>
-            <select id="projTemplate">
-              <option value="general">Proyecto general</option>
-              <option value="hogar">Hogar y mantenimiento</option>
-              <option value="evento">Evento o encuentro</option>
-              <option value="editorial">Contenido editorial</option>
-              <option value="estudio">Estudio y aprendizaje</option>
-              <option value="biblico">Estudio bíblico</option>
-            </select>
-          </div>
-          <div class="field">
+        <div class="field">
             <label for="projArea">Área de vida</label>
             <select id="projArea">
               <option value="">Sin área</option>
@@ -1213,14 +1325,17 @@
               <option value="creatividad">Creatividad</option>
               <option value="salud">Salud y energía</option>
             </select>
-          </div>
         </div>
         <div class="field">
-          <label for="projTags">Etiquetas compartidas (separadas por coma)</label>
+          <label for="projTags">Etiquetas (separadas por coma)</label>
           <input type="text" id="projTags" placeholder="ej. hogar, preventivo, Q1" />
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="project-form-section-heading">
+          <span aria-hidden="true">02</span>
+          <div><h4>Alineación y plazo</h4><p>Conecta el proyecto con un pilar y un horizonte de tiempo.</p></div>
+        </div>
+        <div class="project-form-grid">
           <div class="field">
             <div class="label-row">
               <label for="projPillar">Pilar anual</label>
@@ -1243,6 +1358,10 @@
           </div>
         </div>
 
+        <div class="project-form-section-heading">
+          <span aria-hidden="true">03</span>
+          <div><h4>Resultado esperado</h4><p>Define qué significa terminar y cómo medirás el avance.</p></div>
+        </div>
         <div class="field">
           <div class="label-row">
             <label for="projS">S · Específico (qué se logra)</label>
@@ -1254,7 +1373,7 @@
           <input type="text" id="projS" placeholder="Ej. Tener catálogo, precios y flujos listos" />
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="project-form-grid">
           <div class="field">
             <div class="label-row">
               <label for="projM">M · Medible (indicador)</label>
@@ -1288,6 +1407,11 @@
           <input type="text" id="projAR" placeholder="Por qué importa ahora y con qué recursos cuentas" />
         </div>
 
+        <div id="projectInitialFollowup">
+        <div class="project-form-section-heading">
+          <span aria-hidden="true">04</span>
+          <div><h4>Seguimiento</h4><p>Divide el resultado en medidas y pasos concretos.</p></div>
+        </div>
         <div class="field">
           <div class="label-row">
             <label for="projKRs">Objetivos Clave / Key Results</label>
@@ -1296,6 +1420,7 @@
           <div class="info-popover" id="info-kr">
             Escribe un indicador por línea usando el formato <strong>Nombre del indicador | Meta numérica</strong>.<br><em>Ej.:<br>Fichas publicadas | 6<br>Reuniones de cierre | 4</em>
           </div>
+          <p class="project-form-intro">Mide resultados, no tareas. Escribe un objetivo por línea como <strong>Capítulos estudiados | 5</strong>. Cada objetivo empezará en 0; desde la ficha podrás sumar avances con “+1” y editar su meta.</p>
           <textarea id="projKRs" placeholder="Definir estructura y precios | 10&#10;Cerrar piezas clave | 4"></textarea>
         </div>
 
@@ -1307,10 +1432,13 @@
           <div class="info-popover" id="info-kt">
             Lista los pasos concretos que luego podrás enviar directo a <strong>Hoy</strong>, <strong>Mañana</strong> o tu <strong>Semana</strong> (una tarea por línea).
           </div>
+          <p class="project-form-intro">Los hitos son acciones concretas para alcanzar tus objetivos; podrás marcarlos, programarlos o enviarlos a Hoy y Mañana.</p>
           <textarea id="projKeyTasks" placeholder="Redactar lista base&#10;Revisar disponibilidad y tiempos"></textarea>
         </div>
+        </div>
+        <div class="project-form-intro" id="projectEditPreserveNote" style="display:none;">Los objetivos, su avance y los hitos existentes se conservarán. Gestiona objetivos, avances y programación de hitos desde la ficha del proyecto.</div>
 
-        <button type="submit" class="btn-primary" style="width:100%;">Guardar Proyecto SMART</button>
+        <button type="submit" class="btn-primary" style="width:100%;" id="projectSubmitButton">Crear proyecto</button>
       </form>
     </div>
   </div>
@@ -1389,7 +1517,6 @@
       theme: 'light',
       activeTab: 'hoy',
       horizonSubtab: 'proyectos',
-      projectTemplateFilter: 'all',
       projectTagFilter: 'all',
       weekFilter: 'esta',
       tomorrowPoolFilter: 'todas',
@@ -1997,6 +2124,98 @@
       return mins > 0 ? `${label} · ${formatMinutes(mins)}` : `${label}`;
     }
 
+    function formatCop(value) {
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      }).format(Number(value) || 0);
+    }
+
+    function getFinanceReminders() {
+      const commitments = CotaCore.getFinanceState()?.commitments;
+      if (!Array.isArray(commitments)) return [];
+
+      return commitments
+        .filter(item => item && !item.paid && item.id && /^\d{4}-\d{2}-\d{2}$/.test(item.dueDate || ''))
+        .map(item => ({
+          id: String(item.id),
+          title: String(item.title || 'Compromiso financiero'),
+          dueDate: item.dueDate,
+          remaining: Math.max(0, (Number(item.amount) || 0) - (Number(item.paidAmount) || 0)),
+          kind: item.kind || 'recurrente',
+          recurrence: item.recurrence || 'unica',
+          projectId: item.projectId || '',
+          tags: CotaCore.normalizeTags(item.tags)
+        }))
+        .filter(item => item.remaining > 0.01)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title));
+    }
+
+    function renderFinanceReminder(reminder) {
+      const project = state.projects.find(item => item.id === reminder.projectId);
+      const today = localDateIso();
+      const dueLabel = reminder.dueDate < today
+        ? `Vencido · ${formatDateIso(reminder.dueDate)}`
+        : reminder.dueDate === today
+          ? 'Vence hoy'
+          : `Vence · ${formatDateIso(reminder.dueDate)}`;
+      const recurrenceLabels = {
+        semanal: 'Semanal',
+        quincenal: 'Quincenal',
+        mensual: 'Mensual',
+        bimestral: 'Bimestral',
+        trimestral: 'Trimestral',
+        anual: 'Anual',
+        unica: 'Pago único'
+      };
+      const kindLabels = {
+        factura: 'Factura',
+        suscripcion: 'Suscripción',
+        recurrente: 'Gasto recurrente'
+      };
+      const recurrenceLabel = recurrenceLabels[reminder.recurrence] || 'Pago recurrente';
+      const financeUrl = `./apps/finanzas/?tab=compromisos&commitment=${encodeURIComponent(reminder.id)}`;
+
+      return `
+        <article class="finance-reminder-card">
+          <div class="finance-reminder-top">
+            <div class="finance-reminder-title">${escapeHtml(reminder.title)}</div>
+            <span class="meta-pill ${reminder.dueDate < today ? 'overdue' : 'alarm'}">${escapeHtml(dueLabel)}</span>
+          </div>
+          <div class="task-meta">
+            <span class="meta-pill">Pendiente · ${formatCop(reminder.remaining)}</span>
+            <span class="meta-pill">${escapeHtml(kindLabels[reminder.kind] || 'Compromiso')}</span>
+            <span class="meta-pill">${escapeHtml(recurrenceLabel)}</span>
+            ${project ? `<span class="meta-pill project">❖ ${escapeHtml(project.name)}</span>` : ''}
+            ${reminder.tags.map(tag => `<span class="meta-pill">#${escapeHtml(tag)}</span>`).join('')}
+          </div>
+          <a class="finance-reminder-link" href="${escapeAttr(financeUrl)}" target="_blank" rel="noopener">Abrir en Finanzas para registrar el pago →</a>
+        </article>
+      `;
+    }
+
+    function renderFinanceReminderSection(title, reminders, emptyText = '') {
+      if (!reminders.length && !emptyText) return '';
+      return `
+        <section class="section-block">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon">◫</span>
+              <h2 class="section-title">${escapeHtml(title)}</h2>
+            </div>
+            <span class="section-badge">${reminders.length}</span>
+          </div>
+          <div class="task-list">
+            ${reminders.length
+              ? reminders.map(renderFinanceReminder).join('')
+              : `<div class="empty-state">${escapeHtml(emptyText)}</div>`
+            }
+          </div>
+        </section>
+      `;
+    }
+
     function renderTaskCard(task, dayView) {
       const prj = task.projectId ? state.projects.find(p => p.id === task.projectId) : null;
       const showMicroBtn = !task.done && (task.postponed >= 2 || task.microstep);
@@ -2156,6 +2375,8 @@
 
     function renderDayView(dayKey) {
       const isToday = dayKey === 'hoy';
+      const targetDate = isToday ? localDateIso() : addDaysToIso(localDateIso(), 1);
+      const financeReminders = getFinanceReminders().filter(item => item.dueDate === targetDate);
       const capMin = isToday ? state.dailyCapacityMin : state.tomorrowCapacityMin;
       const dayTasks = state.tasks.filter(t => t.day === dayKey);
       const plannedMin = dayTasks.filter(t => !t.done).reduce((s, t) => s + (Number(t.duration) || 0), 0);
@@ -2242,6 +2463,8 @@
           </div>
         </section>
 
+        ${renderFinanceReminderSection(isToday ? 'Pagos que vencen hoy' : 'Pagos que vencen mañana', financeReminders)}
+
         ${!isToday ? renderTomorrowPlannerPool() : ''}
 
         ${slots.map(slot => {
@@ -2287,12 +2510,13 @@
 
     function renderPendingView() {
       const openTasks = state.tasks.filter(task => !task.done);
+      const financeReminders = getFinanceReminders();
       const openMilestones = state.projects.flatMap(project =>
         (project.keyTasks || [])
           .filter(keyTask => !keyTask.done && !openTasks.some(task => task.keyTaskId === keyTask.id))
           .map(keyTask => ({ project, keyTask }))
       );
-      const total = openTasks.length + openMilestones.length;
+      const total = openTasks.length + openMilestones.length + financeReminders.length;
 
       return `
         <section class="hero-header">
@@ -2304,7 +2528,7 @@
         <div class="capacity-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
           <div>
             <div style="font-weight:600;">${total} por resolver</div>
-            <div style="font-size:0.84rem;color:var(--text-secondary);">${openTasks.length} tareas · ${openMilestones.length} hitos sin programar</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">${openTasks.length} tareas · ${openMilestones.length} hitos · ${financeReminders.length} pagos pendientes</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="chip-btn" onclick="openCompass()">🧭 Elegir siguiente paso</button>
@@ -2340,6 +2564,8 @@
             }
           </div>
         </section>
+
+        ${renderFinanceReminderSection('Pagos pendientes', financeReminders, 'No hay pagos pendientes registrados en Finanzas.')}
 
         <section class="section-block">
           <div class="section-header">
@@ -2379,7 +2605,7 @@
         </section>
 
         <div class="horizon-tabs">
-          <button class="chip-btn ${sub === 'proyectos' ? 'active' : ''}" onclick="setHorizonSub('proyectos')">Proyectos SMART</button>
+          <button class="chip-btn ${sub === 'proyectos' ? 'active' : ''}" onclick="setHorizonSub('proyectos')">Proyectos</button>
           <button class="chip-btn ${sub === 'semana' ? 'active' : ''}" onclick="setHorizonSub('semana')">Semana</button>
           <button class="chip-btn ${sub === 'revision' ? 'active' : ''}" onclick="setHorizonSub('revision')">Revisión semanal</button>
           <button class="chip-btn ${sub === 'mensual' ? 'active' : ''}" onclick="setHorizonSub('mensual')">Mensual</button>
@@ -2423,6 +2649,16 @@
     function renderWeeklySubtab() {
       const wf = state.weekFilter || 'esta';
       const weeklyItems = [];
+      const weekStart = currentWeekStartIso();
+      const weekEnd = addDaysToIso(weekStart, 6);
+      const nextWeekStart = addDaysToIso(weekEnd, 1);
+      const nextWeekEnd = addDaysToIso(nextWeekStart, 6);
+      const financeReminders = getFinanceReminders().filter(item => {
+        if (wf === 'todas') return true;
+        if (wf === 'esta') return item.dueDate >= weekStart && item.dueDate <= weekEnd;
+        if (wf === 'proxima') return item.dueDate >= nextWeekStart && item.dueDate <= nextWeekEnd;
+        return false;
+      });
 
       state.projects.forEach(prj => {
         (prj.keyTasks || []).forEach(kt => {
@@ -2453,6 +2689,11 @@
             <button class="chip-btn ${wf === 'todas' ? 'active' : ''}" onclick="setWeekFilter('todas')">Todos los hitos</button>
           </div>
         </div>
+
+        ${renderFinanceReminderSection(
+          wf === 'proxima' ? 'Pagos que vencen la próxima semana' : wf === 'todas' ? 'Pagos pendientes' : 'Pagos que vencen esta semana',
+          financeReminders
+        )}
 
         ${weeklyItems.length
           ? weeklyItems.map(({ projectId, projectName, kt }) => `
@@ -2614,18 +2855,12 @@
     }
 
     function renderProjectsSubtab() {
-      const templateFilter = state.projectTemplateFilter || 'all';
       const tagFilter = state.projectTagFilter || 'all';
       const projects = state.projects.filter(project =>
-        (templateFilter === 'all' || (project.templateId || 'general') === templateFilter) &&
         (tagFilter === 'all' || CotaCore.normalizeTags(project.tags).includes(tagFilter))
       );
       const filters = `
         <div class="pool-filter-row" style="margin-bottom:12px;">
-          <select aria-label="Filtrar proyectos por plantilla" onchange="setProjectViewFilter('projectTemplateFilter', this.value)" style="width:auto;">
-            <option value="all" ${templateFilter === 'all' ? 'selected' : ''}>Todas las plantillas</option>
-            ${CotaCore.projectTemplates.map(template => `<option value="${template.id}" ${templateFilter === template.id ? 'selected' : ''}>${escapeHtml(template.label)}</option>`).join('')}
-          </select>
           <select aria-label="Filtrar proyectos por etiqueta" onchange="setProjectViewFilter('projectTagFilter', this.value)" style="width:auto;">
             <option value="all" ${tagFilter === 'all' ? 'selected' : ''}>Todas las etiquetas</option>
             ${CotaCore.getTags().map(tag => `<option value="${escapeAttr(tag)}" ${tagFilter === tag ? 'selected' : ''}>#${escapeHtml(tag)}</option>`).join('')}
@@ -2633,15 +2868,13 @@
           <span class="section-badge">${projects.length} proyecto(s)</span>
         </div>`;
       if (!projects.length) {
-        return filters + `<div class="empty-state">${state.projects.length ? 'No hay proyectos que coincidan con estos filtros.' : 'Crea tu primer proyecto SMART o usa una plantilla para empezar con una estructura clara.'}</div>`;
+        return filters + `<div class="empty-state">${state.projects.length ? 'No hay proyectos que coincidan con estos filtros.' : 'Crea tu primer proyecto y añade sus etapas y etiquetas.'}</div>`;
       }
       return filters + projects.map(prj => {
         const pillar = state.pillars.find(p => p.id === prj.pillarId);
         const doneCount = prj.keyTasks.filter(k => k.done).length;
         const totalCount = prj.keyTasks.length;
         const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
-        const template = CotaCore.getProjectTemplate(prj.templateId);
-
         return `
           <article class="project-card clickable" onclick="openProjectDetail('${prj.id}')">
             <div class="project-head">
@@ -2649,7 +2882,6 @@
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
                   ${pillar ? `<span class="meta-pill project">${escapeHtml(pillar.name)}</span>` : ''}
                   ${prj.area ? `<span class="meta-pill">${escapeHtml(CotaCore.areas.find(area => area.id === prj.area)?.label || prj.area)}</span>` : ''}
-                  ${template.id !== 'general' ? `<span class="meta-pill">${escapeHtml(template.label)}</span>` : ''}
                   <span class="meta-pill">${escapeHtml(prj.month)}</span>
                   <span class="meta-pill">Meta: ${escapeHtml(prj.smart.t || '—')}</span>
                 </div>
@@ -2671,7 +2903,7 @@
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.82rem;color:var(--accent-primary);font-weight:500;">
-              <span>Ver todos los hitos, KRs y ficha SMART</span>
+              <span>Ver todos los hitos, objetivos y detalles</span>
               <span>Abrir ficha →</span>
             </div>
           </article>
@@ -2703,6 +2935,9 @@
           <span class="meta-pill">Fecha meta: ${escapeHtml(prj.smart.t || '—')}</span>
           <span class="section-badge">${pct}% completado</span>
         </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+          <button type="button" class="btn-secondary" onclick="openProjectModal('${prj.id}')">Editar proyecto</button>
+        </div>
 
         <div class="smart-grid" style="margin-top:0;">
           <div><strong>S · Específico:</strong> ${escapeHtml(prj.smart.s || '—')}</div>
@@ -2725,10 +2960,17 @@
         </section>
 
         <div style="margin-top:14px;">
-          <div style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">Objetivos Clave (Key Results)</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span style="font-size:0.9rem;font-weight:600;color:var(--text-primary);">Objetivos clave</span>
+            <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:0.78rem;" onclick="openKeyResultModal('${prj.id}')">+ Añadir objetivo</button>
+          </div>
+          <p class="project-form-intro">Miden el resultado del proyecto. “Actual / Meta” muestra tu avance; suma con “+1” y, al alcanzar la meta, el contador se detiene.</p>
           ${(prj.krs || []).length
             ? prj.krs.map(kr => {
-                const krPct = Math.min(100, Math.round((kr.current / Math.max(1, kr.target)) * 100));
+                const current = Math.max(0, Number(kr.current) || 0);
+                const target = Math.max(1, Number(kr.target) || 1);
+                const krPct = Math.min(100, Math.round((current / target) * 100));
+                const reached = current >= target;
                 return `
                   <div class="kr-row">
                     <div style="flex:1;">
@@ -2738,8 +2980,9 @@
                       </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;">
-                      <span class="meta-pill">${kr.current}/${kr.target}</span>
-                      <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="stepKR('${prj.id}', '${kr.id}'); openProjectDetail('${prj.id}');">+1</button>
+                      <span class="meta-pill">Actual ${current} / Meta ${target}</span>
+                      <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="openKeyResultModal('${prj.id}', '${kr.id}')">Editar</button>
+                      <button type="button" class="chip-btn" style="padding:4px 9px;" ${reached ? 'disabled' : ''} onclick="stepKR('${prj.id}', '${kr.id}'); openProjectDetail('${prj.id}');">${reached ? 'Meta alcanzada' : '+1'}</button>
                     </div>
                   </div>
                 `;
@@ -2889,11 +3132,30 @@
 
     function stepKR(projectId, krId) {
       const prj = state.projects.find(p => p.id === projectId);
-      const kr = prj?.krs.find(k => k.id === krId);
+      const kr = (prj?.krs || []).find(k => k.id === krId);
       if (!kr) return;
-      kr.current = kr.current >= kr.target ? 0 : kr.current + 1;
+      const target = Math.max(1, Number(kr.target) || 1);
+      const current = Math.max(0, Number(kr.current) || 0);
+      if (current >= target) return;
+      kr.current = current + 1;
       saveState();
       render();
+    }
+
+    function openKeyResultModal(projectId, keyResultId = null) {
+      const project = state.projects.find(item => item.id === projectId);
+      const keyResult = keyResultId ? (project?.krs || []).find(item => item.id === keyResultId) : null;
+      if (!project || (keyResultId && !keyResult)) return;
+
+      document.getElementById('keyResultForm').reset();
+      document.getElementById('keyResultProjectId').value = project.id;
+      document.getElementById('keyResultId').value = keyResult?.id || '';
+      document.getElementById('keyResultLabel').value = keyResult?.label || '';
+      document.getElementById('keyResultCurrent').value = keyResult?.current ?? 0;
+      document.getElementById('keyResultTarget').value = keyResult?.target ?? 1;
+      document.getElementById('keyResultModalTitle').textContent = keyResult ? 'Editar objetivo clave' : 'Añadir objetivo clave';
+      document.getElementById('keyResultSubmit').textContent = keyResult ? 'Guardar cambios' : 'Añadir objetivo';
+      document.getElementById('keyResultModal').classList.add('open');
     }
 
     function sendKeyTaskToDay(projectId, keyTaskId, targetDay) {
@@ -3209,13 +3471,28 @@
       showToast('Cierre diario guardado');
     }
 
-    function openProjectModal() {
+    function openProjectModal(projectId = null) {
+      const project = projectId ? state.projects.find(item => item.id === projectId) : null;
+      if (projectId && !project) return;
       document.getElementById('projectForm').reset();
       const sel = document.getElementById('projPillar');
       sel.innerHTML = `<option value="">Sin pilar (opcional)</option>${state.pillars.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}`;
       const today = localDateIso();
-      document.getElementById('projMonthPicker').value = today.slice(0, 7);
-      document.getElementById('projDatePicker').value = today;
+      const smart = project?.smart || {};
+      document.getElementById('projectId').value = project?.id || '';
+      document.getElementById('projectModalTitle').textContent = project ? 'Editar proyecto' : 'Nuevo proyecto';
+      document.getElementById('projectSubmitButton').textContent = project ? 'Guardar cambios' : 'Crear proyecto';
+      document.getElementById('projectInitialFollowup').style.display = project ? 'none' : '';
+      document.getElementById('projectEditPreserveNote').style.display = project ? 'block' : 'none';
+      document.getElementById('projName').value = project?.name || '';
+      document.getElementById('projArea').value = project?.area || '';
+      document.getElementById('projTags').value = CotaCore.normalizeTags(project?.tags).join(', ');
+      document.getElementById('projPillar').value = project?.pillarId || '';
+      document.getElementById('projMonthPicker').value = project?.monthIso || today.slice(0, 7);
+      document.getElementById('projS').value = smart.s || '';
+      document.getElementById('projM').value = smart.m || '';
+      document.getElementById('projAR').value = smart.a || '';
+      document.getElementById('projDatePicker').value = smart.tIso || today;
       document.querySelectorAll('#projectModal .info-popover').forEach(el => el.classList.remove('open'));
       document.querySelectorAll('#projectModal .info-trigger').forEach(el => el.classList.remove('active'));
       document.getElementById('projectModal').classList.add('open');
@@ -3377,6 +3654,10 @@
       });
     });
 
+    window.addEventListener('storage', event => {
+      if (event.key === null || /^cota_finanzas_v[1-6]$/.test(event.key)) render();
+    });
+
     document.getElementById('pillarForm').addEventListener('submit', event => {
       event.preventDefault();
       const pillarId = document.getElementById('pillarId').value;
@@ -3404,14 +3685,6 @@
       showToast(pillar ? 'Pilar actualizado' : 'Pilar creado');
     });
 
-    document.getElementById('projTemplate').addEventListener('change', event => {
-      const template = CotaCore.getProjectTemplate(event.target.value);
-      if (template.id === 'general') return;
-      document.getElementById('projArea').value = template.area;
-      document.getElementById('projTags').value = template.tags.join(', ');
-      document.getElementById('projKeyTasks').value = template.tasks.join('\n');
-    });
-
     document.getElementById('compassTimeGroup').addEventListener('click', e => {
       const b = e.target.closest('.chip-btn');
       if (!b) return;
@@ -3430,7 +3703,14 @@
 
     document.getElementById('projectForm').addEventListener('submit', e => {
       e.preventDefault();
-      const krs = document.getElementById('projKRs').value.split('\n')
+      const projectId = document.getElementById('projectId').value;
+      const existingProject = projectId ? state.projects.find(item => item.id === projectId) : null;
+      if (projectId && !existingProject) {
+        showToast('No se encontró el proyecto para editar');
+        return;
+      }
+
+      const krs = existingProject ? existingProject.krs || [] : document.getElementById('projKRs').value.split('\n')
         .map(line => line.trim()).filter(Boolean)
         .map((line, idx) => {
           const [label, targetStr] = line.split('|');
@@ -3442,7 +3722,7 @@
           };
         });
 
-      const keyTasks = document.getElementById('projKeyTasks').value.split('\n')
+      const keyTasks = existingProject ? existingProject.keyTasks || [] : document.getElementById('projKeyTasks').value.split('\n')
         .map(line => line.trim()).filter(Boolean)
         .map((title, idx) => ({
           id: 'kt-' + Date.now() + '-' + idx,
@@ -3455,39 +3735,83 @@
 
       const monthIso = document.getElementById('projMonthPicker').value || '2026-12';
       const dateIso = document.getElementById('projDatePicker').value || '';
-
       const projectTags = CotaCore.normalizeTags(document.getElementById('projTags').value);
-      const project = {
-        id: 'prj-' + Date.now(),
+      const refreshProjectDetail = Boolean(existingProject && document.getElementById('projectDetailModal').classList.contains('open'));
+      const projectDetails = {
         name: document.getElementById('projName').value.trim(),
         pillarId: document.getElementById('projPillar').value,
-        templateId: document.getElementById('projTemplate').value || 'general',
         area: document.getElementById('projArea').value,
         tags: projectTags,
         monthIso,
         month: formatMonthIso(monthIso),
         smart: {
+          ...(existingProject?.smart || {}),
           s: document.getElementById('projS').value.trim(),
           m: document.getElementById('projM').value.trim(),
           a: document.getElementById('projAR').value.trim(),
-          r: 'Conectado a pilar anual',
+          r: existingProject?.smart?.r || 'Conectado a pilar anual',
           tIso: dateIso,
           t: formatDateIso(dateIso)
-        },
-        krs,
-        keyTasks
+        }
       };
-      state.projects.unshift(project);
+      if (existingProject) {
+        Object.assign(existingProject, projectDetails);
+      } else {
+        state.projects.unshift({
+          id: 'prj-' + Date.now(),
+          ...projectDetails,
+          krs,
+          keyTasks
+        });
+      }
       CotaCore.rememberTags(projectTags);
 
       saveState();
-      e.target.reset();
-      document.getElementById('projMonthPicker').value = '2026-12';
-      document.getElementById('projDatePicker').value = '2026-12-20';
       closeModal('projectModal');
       state.horizonSubtab = 'proyectos';
       render();
-      showToast('Proyecto SMART creado');
+      if (refreshProjectDetail) openProjectDetail(existingProject.id);
+      showToast(existingProject ? 'Proyecto actualizado' : 'Proyecto creado');
+    });
+
+    document.getElementById('keyResultForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const projectId = document.getElementById('keyResultProjectId').value;
+      const project = state.projects.find(item => item.id === projectId);
+      if (!project) {
+        showToast('No se encontró el proyecto');
+        return;
+      }
+
+      const keyResultId = document.getElementById('keyResultId').value;
+      const label = document.getElementById('keyResultLabel').value.trim();
+      const current = Math.max(0, parseInt(document.getElementById('keyResultCurrent').value, 10) || 0);
+      const target = Math.max(1, parseInt(document.getElementById('keyResultTarget').value, 10) || 1);
+      const keyResult = keyResultId ? (project.krs || []).find(item => item.id === keyResultId) : null;
+      if (keyResultId && !keyResult) {
+        showToast('No se encontró el objetivo para editar');
+        return;
+      }
+
+      if (keyResult) {
+        keyResult.label = label;
+        keyResult.current = current;
+        keyResult.target = target;
+      } else {
+        project.krs = project.krs || [];
+        project.krs.push({
+          id: 'kr-' + Date.now(),
+          label,
+          current,
+          target
+        });
+      }
+
+      saveState();
+      closeModal('keyResultModal');
+      openProjectDetail(projectId);
+      render();
+      showToast(keyResult ? 'Objetivo actualizado' : 'Objetivo añadido');
     });
 
     applyTheme();
