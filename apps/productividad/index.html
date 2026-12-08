@@ -1517,6 +1517,7 @@
       theme: 'light',
       activeTab: 'hoy',
       horizonSubtab: 'proyectos',
+      projectPillarFilter: 'all',
       projectTagFilter: 'all',
       weekFilter: 'esta',
       tomorrowPoolFilter: 'todas',
@@ -2062,8 +2063,16 @@
           microstep: ''
         });
       }
+      const refreshProjectDetail = document.getElementById('projectDetailModal').classList.contains('open');
       saveState();
       render();
+      if (refreshProjectDetail) openProjectDetail(projectId);
+      const dayLabel = executionDate === localDateIso()
+        ? 'Hoy'
+        : executionDate === addDaysToIso(localDateIso(), 1)
+          ? 'Mañana'
+          : formatDateIso(executionDate);
+      showToast(`Hito programado para ${dayLabel}`);
       const slotName = slot === 'manana' ? 'Mañana' : (slot === 'tarde' ? 'Tarde' : 'Noche');
       showToast(`Hito enviado a ${slotName} de mañana`);
     }
@@ -2231,7 +2240,7 @@
               <div class="task-meta">
                 <span class="meta-pill">${energyLabel(task.energy)}</span>
                 <span class="meta-pill">${task.duration}m</span>
-                ${task.dueDate ? `<span class="meta-pill ${!task.done && task.dueDate < localDateIso() ? 'overdue' : ''}">${!task.done && task.dueDate < localDateIso() ? 'Vencida · ' : task.dueDate === localDateIso() && !task.done ? 'Vence hoy · ' : 'Fecha · '}${formatDateIso(task.dueDate)}</span>` : ''}
+                ${task.dueDate ? `<span class="meta-pill ${!task.done && task.dueDate < localDateIso() ? 'overdue' : ''}">${!task.done && task.dueDate < localDateIso() ? 'Límite vencido · ' : task.dueDate === localDateIso() && !task.done ? 'Límite hoy · ' : 'Límite · '}${formatDateIso(task.dueDate)}</span>` : ''}
                 ${task.alarm ? `<span class="meta-pill alarm">🔔 ${task.alarm}</span>` : ''}
                 ${prj ? `<span class="meta-pill project" onclick="event.stopPropagation(); openProjectDetail('${prj.id}')">❖ ${escapeHtml(prj.name)}</span>` : ''}
                 ${task.postponed > 0 ? `<span class="meta-pill postponed">Pospuesta ${task.postponed}×</span>` : ''}
@@ -2627,6 +2636,15 @@
       render();
     }
 
+    function showProjectsForPillar(pillarId) {
+      state.horizonSubtab = 'proyectos';
+      state.projectPillarFilter = pillarId;
+      state.projectTagFilter = 'all';
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function setProjectViewFilter(key, value) {
       state[key] = value;
       saveState();
@@ -2855,12 +2873,20 @@
     }
 
     function renderProjectsSubtab() {
+      const pillarFilter = state.projectPillarFilter || 'all';
       const tagFilter = state.projectTagFilter || 'all';
       const projects = state.projects.filter(project =>
+        (pillarFilter === 'all' ||
+          (pillarFilter === 'none' ? !project.pillarId : project.pillarId === pillarFilter)) &&
         (tagFilter === 'all' || CotaCore.normalizeTags(project.tags).includes(tagFilter))
       );
       const filters = `
         <div class="pool-filter-row" style="margin-bottom:12px;">
+          <select aria-label="Filtrar proyectos por pilar" onchange="setProjectViewFilter('projectPillarFilter', this.value)" style="width:auto;">
+            <option value="all" ${pillarFilter === 'all' ? 'selected' : ''}>Todos los pilares</option>
+            ${state.pillars.map(pillar => `<option value="${escapeAttr(pillar.id)}" ${pillarFilter === pillar.id ? 'selected' : ''}>${escapeHtml(pillar.name)}</option>`).join('')}
+            <option value="none" ${pillarFilter === 'none' ? 'selected' : ''}>Sin pilar</option>
+          </select>
           <select aria-label="Filtrar proyectos por etiqueta" onchange="setProjectViewFilter('projectTagFilter', this.value)" style="width:auto;">
             <option value="all" ${tagFilter === 'all' ? 'selected' : ''}>Todas las etiquetas</option>
             ${CotaCore.getTags().map(tag => `<option value="${escapeAttr(tag)}" ${tagFilter === tag ? 'selected' : ''}>#${escapeHtml(tag)}</option>`).join('')}
@@ -2995,31 +3021,44 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);">Todos los Hitos y Tareas Clave (${prj.keyTasks.length})</span>
           </div>
+          <p class="project-form-intro">Los objetivos clave miden resultados; programa cada hito o acción para el día en que piensas trabajar en él. Si eliges una fecha futura, la tarea queda en Pendientes hasta ese día.</p>
 
-          ${(prj.keyTasks || []).map(kt => `
-            <div class="key-task-item" style="flex-direction:column;align-items:stretch;gap:8px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;flex:1;min-width:0;">
-                  <input type="checkbox" ${kt.done ? 'checked' : ''} onchange="toggleProjectKeyTask('${prj.id}', '${kt.id}')" />
-                  <span style="${kt.done ? 'text-decoration:line-through;color:var(--text-muted);' : 'font-weight:500;'}">${escapeHtml(kt.title)}</span>
-                </label>
-                <span class="meta-pill">${kt.duration || 30}m</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <select style="width:auto;padding:4px 8px;font-size:0.75rem;border-radius:999px;" onchange="setKeyTaskWeek('${prj.id}', '${kt.id}', this.value)">
-                  <option value="esta" ${(kt.week || 'esta') === 'esta' ? 'selected' : ''}>Esta semana</option>
-                  <option value="proxima" ${kt.week === 'proxima' ? 'selected' : ''}>Próxima semana</option>
-                  <option value="sin_fecha" ${kt.week === 'sin_fecha' ? 'selected' : ''}>Sin fecha semanal</option>
-                </select>
+          ${(prj.keyTasks || []).map(kt => {
+            const linkedTask = state.tasks.find(task => task.keyTaskId === kt.id && !task.done);
+            return `
+              <div class="key-task-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;flex:1;min-width:0;">
+                    <input type="checkbox" ${kt.done ? 'checked' : ''} onchange="toggleProjectKeyTask('${prj.id}', '${kt.id}')" />
+                    <span style="${kt.done ? 'text-decoration:line-through;color:var(--text-muted);' : 'font-weight:500;'}">${escapeHtml(kt.title)}</span>
+                  </label>
+                  <span class="meta-pill">${kt.duration || 30}m</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <select style="width:auto;padding:4px 8px;font-size:0.75rem;border-radius:999px;" onchange="setKeyTaskWeek('${prj.id}', '${kt.id}', this.value)">
+                    <option value="esta" ${(kt.week || 'esta') === 'esta' ? 'selected' : ''}>Esta semana</option>
+                    <option value="proxima" ${kt.week === 'proxima' ? 'selected' : ''}>Próxima semana</option>
+                    <option value="sin_fecha" ${kt.week === 'sin_fecha' ? 'selected' : ''}>Sin fecha semanal</option>
+                  </select>
+                  ${!kt.done ? `
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="sendKeyTaskToDay('${prj.id}', '${kt.id}', 'hoy')">Enviar a Hoy</button>
+                      <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="sendKeyTaskToDay('${prj.id}', '${kt.id}', 'manana')">A Mañana</button>
+                    </div>
+                  ` : `<span class="meta-pill project">✓ Hito cumplido</span>`}
+                </div>
                 ${!kt.done ? `
-                  <div style="display:flex;gap:5px;">
-                    <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="sendKeyTaskToDay('${prj.id}', '${kt.id}', 'hoy')">Enviar a Hoy</button>
-                    <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="sendKeyTaskToDay('${prj.id}', '${kt.id}', 'manana')">A Mañana</button>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                    <label for="keyTaskDate-${escapeAttr(kt.id)}" style="margin:0;font-size:0.76rem;">Fecha de ejecución</label>
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <input type="date" id="keyTaskDate-${escapeAttr(kt.id)}" aria-label="Fecha de ejecución para ${escapeAttr(kt.title)}" min="${localDateIso()}" value="${escapeAttr(linkedTask?.planDate || '')}" style="width:auto;min-width:145px;padding:4px 8px;font-size:0.76rem;" />
+                      <button type="button" class="chip-btn" style="padding:4px 9px;" onclick="scheduleKeyTaskFromInput('${prj.id}', '${kt.id}')">Programar</button>
+                    </div>
                   </div>
-                ` : `<span class="meta-pill project">✓ Hito cumplido</span>`}
+                ` : ''}
               </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
 
           <div style="display:flex;gap:8px;margin-top:12px;">
             <input type="text" id="newKeyTaskInput" placeholder="Nuevo hito o tarea clave..." style="flex:1;border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--text-primary);border-radius:12px;padding:9px 12px;font-size:0.86rem;" />
@@ -3100,6 +3139,10 @@
               </div>
             </div>
             <p style="color:var(--text-secondary);font-size:0.88rem;margin:4px 0 10px;">${escapeHtml(p.focus)}</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="meta-pill">${linkedProjects.length} proyecto(s) vinculados</span>
+              <button type="button" class="chip-btn" style="padding:5px 10px;" onclick="showProjectsForPillar('${p.id}')">Ver proyectos</button>
+            </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${linkedProjects.length
                 ? linkedProjects.map(lp => `<span class="meta-pill project" style="cursor:pointer;" onclick="openProjectDetail('${lp.id}')">❖ ${escapeHtml(lp.name)} →</span>`).join('')
@@ -3159,21 +3202,40 @@
     }
 
     function sendKeyTaskToDay(projectId, keyTaskId, targetDay) {
+      scheduleKeyTask(projectId, keyTaskId, planDateForDay(targetDay));
+    }
+
+    function scheduleKeyTaskFromInput(projectId, keyTaskId) {
+      const dateInput = document.getElementById(`keyTaskDate-${keyTaskId}`);
+      if (!dateInput?.value) {
+        showToast('Elige una fecha de ejecución');
+        return;
+      }
+      scheduleKeyTask(projectId, keyTaskId, dateInput.value);
+    }
+
+    function scheduleKeyTask(projectId, keyTaskId, executionDate) {
       const prj = state.projects.find(p => p.id === projectId);
       const kt = prj?.keyTasks.find(k => k.id === keyTaskId);
       if (!prj || !kt) return;
+      if (kt.done) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(executionDate) || executionDate < localDateIso()) {
+        showToast('Elige una fecha de ejecución desde hoy en adelante');
+        return;
+      }
 
       const exists = state.tasks.find(t => t.keyTaskId === kt.id && !t.done);
+      const targetDay = dayForPlanDate(executionDate);
       if (exists) {
         exists.day = targetDay;
-        exists.planDate = planDateForDay(targetDay);
-        showToast(`Movida a ${targetDay === 'hoy' ? 'Hoy' : 'Mañana'}`);
+        exists.planDate = executionDate;
+        if (targetDay !== 'hoy') exists.isTop3 = false;
       } else {
         state.tasks.unshift({
           id: 't-' + Date.now(),
           title: kt.title,
           day: targetDay,
-          planDate: planDateForDay(targetDay),
+          planDate: executionDate,
           slot: 'manana',
           duration: kt.duration || 30,
           energy: kt.energy || 'foco',
@@ -3187,10 +3249,17 @@
           substeps: [],
           microstep: ''
         });
-        showToast(`Enviada a ${targetDay === 'hoy' ? 'Hoy' : 'Mañana'}`);
       }
+      const refreshProjectDetail = document.getElementById('projectDetailModal').classList.contains('open');
       saveState();
       render();
+      if (refreshProjectDetail) openProjectDetail(projectId);
+      const dayLabel = executionDate === localDateIso()
+        ? 'Hoy'
+        : executionDate === addDaysToIso(localDateIso(), 1)
+          ? 'Mañana'
+          : formatDateIso(executionDate);
+      showToast(`${exists ? 'Tarea reprogramada' : 'Hito programado'} para ${dayLabel}`);
     }
 
     function renderBitacoraView() {
@@ -3273,6 +3342,10 @@
             <input type="number" id="editTaskDur" value="${task.duration}" min="5" step="5" />
           </div>
           <div class="field">
+            <label for="editTaskExecutionDate">Fecha de ejecución</label>
+            <input type="date" id="editTaskExecutionDate" value="${escapeAttr(task.planDate || '')}" min="${task.done ? escapeAttr(task.planDate || '') : localDateIso()}" ${task.done ? 'disabled' : ''} />
+          </div>
+          <div class="field">
             <label for="editTaskDueDate">Fecha límite</label>
             <input type="date" id="editTaskDueDate" value="${escapeAttr(task.dueDate || '')}" />
           </div>
@@ -3289,6 +3362,7 @@
             </select>
           </div>
         </div>
+        <p class="project-form-intro">La fecha de ejecución es el día en que planeas trabajar; una fecha futura queda en Pendientes hasta ese día. La fecha límite es el último día para terminar la tarea.</p>
         <div class="field">
           <label for="editTaskRecurrence">Repetición</label>
           <select id="editTaskRecurrence">
@@ -3332,6 +3406,16 @@
       if (!task) return;
       task.title = document.getElementById('editTaskTitle').value.trim() || task.title;
       task.duration = Math.max(5, parseInt(document.getElementById('editTaskDur').value, 10) || 25);
+      if (!task.done) {
+        const executionDate = document.getElementById('editTaskExecutionDate').value;
+        if (!executionDate || executionDate < localDateIso()) {
+          showToast('Elige una fecha de ejecución desde hoy en adelante');
+          return;
+        }
+        task.planDate = executionDate;
+        task.day = dayForPlanDate(executionDate);
+        if (task.day !== 'hoy') task.isTop3 = false;
+      }
       const dueDate = document.getElementById('editTaskDueDate').value;
       if (dueDate) task.dueDate = dueDate;
       else delete task.dueDate;
